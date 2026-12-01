@@ -77,7 +77,7 @@ int libregf_error_sprint(
  */
 int libregf_error_backtrace_fprint(
      libregf_error_t *error,
-      FILE *stream )
+     FILE *stream )
 {
 	int print_count = 0;
 

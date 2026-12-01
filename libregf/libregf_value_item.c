@@ -791,13 +791,26 @@ int libregf_value_item_read_value_data(
 		{
 			data_offset = 4;
 		}
-		if( value_data_size > hive_bin_cell->size )
+		if( hive_bin_cell->size < data_offset )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: invalid hive bin cell size value out of bounds.",
+			 function );
+
+			goto on_error;
+		}
+		/* The value data starts at data_offset in the cell
+		 */
+		if( value_data_size > ( hive_bin_cell->size - data_offset ) )
 		{
 #if defined( HAVE_DEBUG_OUTPUT )
 			if( libcnotify_verbose != 0 )
 			{
 				libcnotify_printf(
-				 "%s: value data size: %" PRIu32 " exceeds hive bin cell size: %" PRIzd ".\n",
+				 "%s: value data size: %" PRIu32 " exceeds hive bin cell size: %" PRIu32 ".\n",
 				 function,
 				 value_data_size,
 				 hive_bin_cell->size );
@@ -816,7 +829,7 @@ int libregf_value_item_read_value_data(
 
 				goto on_error;
 			}
-			value_data_size = (uint32_t) hive_bin_cell->size;
+			value_data_size = (uint32_t) ( hive_bin_cell->size - data_offset );
 		}
 		if( libregf_value_key_get_value_type(
 		     value_item->value_key,

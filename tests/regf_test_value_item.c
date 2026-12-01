@@ -36,8 +36,10 @@
 #include "regf_test_memory.h"
 #include "regf_test_unused.h"
 
+#include "../libregf/libregf_definitions.h"
 #include "../libregf/libregf_hive_bins_list.h"
 #include "../libregf/libregf_io_handle.h"
+#include "../libregf/libregf_multi_string.h"
 #include "../libregf/libregf_value_item.h"
 
 uint8_t regf_test_value_item_data1[ 4096 ] = {
@@ -46,6 +48,14 @@ uint8_t regf_test_value_item_data1[ 4096 ] = {
 	0xe0, 0xff, 0xff, 0xff, 0x76, 0x6b, 0x02, 0x00, 0x04, 0x00, 0x00, 0x80, 0x30, 0x00, 0x00, 0x00,
 	0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x4f, 0x6e, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 	0xc0, 0x0f, 0x00, 0x00 };
+
+uint8_t regf_test_value_item_data2[ 96 ] = {
+	0x68, 0x62, 0x69, 0x6e, 0x00, 0x10, 0x00, 0x00, 0x60, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0xe0, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00, 0x76, 0x6b, 0x02, 0x00, 0x28, 0x00, 0x00, 0x00,
+	0x40, 0x10, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x4f, 0x6e, 0x00, 0x00,
+	0xe0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08,
+	0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18 };
 
 #if defined( __GNUC__ ) && !defined( LIBREGF_DLL_IMPORT )
 
@@ -1127,6 +1137,11 @@ on_error:
 int regf_test_value_item_read_value_data(
      void )
 {
+	uint8_t data[ 4192 ] = { 0 };
+	uint8_t expected_value_data[ 24 ] = {
+		0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10,
+		0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18 };
+
 	libbfio_handle_t *file_io_handle         = NULL;
 	libregf_hive_bins_list_t *hive_bins_list = NULL;
 	libregf_io_handle_t *io_handle           = NULL;
@@ -1203,12 +1218,37 @@ int regf_test_value_item_read_value_data(
 	 "error",
 	 error );
 
+	/* Create a combined data buffer of data1 and data2
+	 */
+	if( memory_copy(
+	     data,
+	     regf_test_value_item_data1,
+	     sizeof( regf_test_value_item_data1 ) ) == NULL )
+	{
+		fprintf(
+		 stderr,
+		 "unable to copy regf_test_value_item_data1 to data.\n" );
+
+		goto on_error;
+	}
+	if( memory_copy(
+	     &data[ sizeof( regf_test_value_item_data1 ) ],
+	     regf_test_value_item_data2,
+	     sizeof( regf_test_value_item_data2 ) ) == NULL )
+	{
+		fprintf(
+		 stderr,
+		 "unable to copy regf_test_value_item_data2 to data.\n" );
+
+		goto on_error;
+	}
+
 	/* Initialize file IO handle
 	 */
 	result = regf_test_open_file_io_handle(
 	          &file_io_handle,
-	          regf_test_value_item_data1,
-	          4096,
+	          data,
+	          sizeof( data ),
 	          &error );
 
 	REGF_TEST_ASSERT_EQUAL_INT(
@@ -1224,15 +1264,15 @@ int regf_test_value_item_read_value_data(
 	 "error",
 	 error );
 
-	/* Test regular cases
+	/* Test regular cases with REGF 1.0/1.1 value data stored in a cell
 	 */
-/* TODO implement value data in regf_test_value_item_data1
-	result = libregf_value_item_read_value_data(
-	          value_item,
-	          file_io_handle,
+	io_handle->major_version  = 1;
+	io_handle->minor_version  = 1;
+
+	result = libregf_hive_bins_list_append_bin(
 	          hive_bins_list,
-	          64,
-	          16,
+	          4096,
+	          96,
 	          &error );
 
 	REGF_TEST_ASSERT_EQUAL_INT(
@@ -1243,7 +1283,223 @@ int regf_test_value_item_read_value_data(
 	REGF_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
-*/
+
+	result = libregf_value_key_initialize(
+	          &( value_item->value_key ),
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "value_key",
+	 value_item->value_key );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	value_item->value_key->value_type = LIBREGF_VALUE_TYPE_INTEGER_32BIT_LITTLE_ENDIAN;
+
+	/* For REGF 1.0/1.1 the value data starts 4 bytes into the hive bin cell
+	 * The stored value data size (40) exceeds the amount of bytes fitting
+	 * in the 28 bytes hive bin cell, which is the last cell of the hive bin.
+	 * Make sure the value data size gets clamped to the size of the
+	 * remaining part of the cell and that the value is marked as corrupted.
+	 *
+	 * BUG=590084604: without the fix the value data is read 4 bytes beyond
+	 * the end of the hive bin data allocation
+	 */
+	result = libregf_value_item_read_value_data(
+	          value_item,
+	          file_io_handle,
+	          hive_bins_list,
+	          4160,
+	          40,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libregf_value_item_is_corrupted(
+	          value_item,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	REGF_TEST_ASSERT_EQUAL_SIZE(
+	 "data_buffer_size",
+	 value_item->data_buffer_size,
+	 (size_t) 24 );
+
+	result = memory_compare(
+	          value_item->data_buffer,
+	          expected_value_data,
+	          24 );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libregf_value_item_free(
+	          &value_item,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "value_item",
+	 value_item );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libregf_value_item_initialize(
+	          &value_item,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "value_item",
+	 value_item );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases with REGF 1.0/1.1 value data stored in a cell
+	 */
+	result = libregf_value_item_read_value_data(
+	          value_item,
+	          file_io_handle,
+	          hive_bins_list,
+	          0,
+	          24,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_value_item_free(
+	          &value_item,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "value_item",
+	 value_item );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libregf_value_item_initialize(
+	          &value_item,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "value_item",
+	 value_item );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libregf_value_item_read_value_data(
+	          value_item,
+	          file_io_handle,
+	          hive_bins_list,
+	          4192,
+	          24,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_value_item_free(
+	          &value_item,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "value_item",
+	 value_item );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libregf_value_item_initialize(
+	          &value_item,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "value_item",
+	 value_item );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	/* Test error cases
 	 */
@@ -2594,6 +2850,2004 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libregf_value_item_get_value_32bit function
+ * Returns 1 if successful or 0 if not
+ */
+int regf_test_value_item_get_value_32bit(
+     void )
+{
+	libcerror_error_t *error           = NULL;
+	libregf_value_item_t *value_item   = NULL;
+	uint32_t value                     = 0;
+	int result                         = 0;
+
+	/* Initialize test
+	 */
+	result = libregf_value_item_initialize(
+	          &value_item,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "value_item",
+	 value_item );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libregf_value_item_get_value_32bit(
+	          NULL,
+	          NULL,
+	          &value,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_value_item_get_value_32bit(
+	          value_item,
+	          NULL,
+	          NULL,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_value_item_get_value_32bit(
+	          value_item,
+	          NULL,
+	          &value,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_value_key_initialize(
+	          &( value_item->value_key ),
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "value_key",
+	 value_item->value_key );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases with an unsupported value type
+	 */
+	value_item->value_key->value_type = LIBREGF_VALUE_TYPE_STRING;
+
+	result = libregf_value_item_get_value_32bit(
+	          value_item,
+	          NULL,
+	          &value,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Set up a 32-bit integer value
+	 */
+	value_item->value_key->value_type                 = LIBREGF_VALUE_TYPE_INTEGER_32BIT_LITTLE_ENDIAN;
+	value_item->data_type                             = LIBREGF_VALUE_ITEM_DATA_TYPE_BUFFER;
+	value_item->data_buffer                           = (uint8_t *) memory_allocate(
+	                                                      sizeof( uint8_t ) * 8 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "data_buffer",
+	 value_item->data_buffer );
+
+	value_item->data_buffer[ 0 ]                      = 0x01;
+	value_item->data_buffer[ 1 ]                      = 0x02;
+	value_item->data_buffer[ 2 ]                      = 0x03;
+	value_item->data_buffer[ 3 ]                      = 0x04;
+	value_item->data_buffer_size                      = 4;
+
+	/* Test error case with a value data size value that is too small
+	 */
+	value_item->data_buffer_size                      = 2;
+
+	result = libregf_value_item_get_value_32bit(
+	          value_item,
+	          NULL,
+	          &value,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test regular case with a little-endian 32-bit integer
+	 */
+	value_item->data_buffer_size                      = 4;
+
+	result = libregf_value_item_get_value_32bit(
+	          value_item,
+	          NULL,
+	          &value,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	REGF_TEST_ASSERT_EQUAL_UINT32(
+	 "value",
+	 value,
+	 0x04030201U );
+
+	/* Test regular case with a big-endian 32-bit integer
+	 */
+	value_item->value_key->value_type                 = LIBREGF_VALUE_TYPE_INTEGER_32BIT_BIG_ENDIAN;
+	value_item->data_buffer[ 0 ]                      = 0x04;
+	value_item->data_buffer[ 1 ]                      = 0x03;
+	value_item->data_buffer[ 2 ]                      = 0x02;
+	value_item->data_buffer[ 3 ]                      = 0x01;
+
+	result = libregf_value_item_get_value_32bit(
+	          value_item,
+	          NULL,
+	          &value,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	REGF_TEST_ASSERT_EQUAL_UINT32(
+	 "value",
+	 value,
+	 0x04030201U );
+
+	/* Test regular case with a value data size value that is too large
+	 * the value gets truncated and the item is marked as corrupted
+	 */
+	value_item->data_buffer_size                      = 8;
+
+	result = libregf_value_item_get_value_32bit(
+	          value_item,
+	          NULL,
+	          &value,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libregf_value_item_is_corrupted(
+	          value_item,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	REGF_TEST_ASSERT_EQUAL_UINT32(
+	 "value",
+	 value,
+	 0x04030201U );
+
+	result = libregf_value_item_free(
+	          &value_item,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "value_item",
+	 value_item );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( value_item != NULL )
+	{
+		libregf_value_item_free(
+		 &value_item,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libregf_value_item_get_value_64bit function
+ * Returns 1 if successful or 0 if not
+ */
+int regf_test_value_item_get_value_64bit(
+     void )
+{
+	libcerror_error_t *error           = NULL;
+	libregf_value_item_t *value_item   = NULL;
+	uint64_t value                     = 0;
+	int result                         = 0;
+
+	/* Initialize test
+	 */
+	result = libregf_value_item_initialize(
+	          &value_item,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "value_item",
+	 value_item );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libregf_value_item_get_value_64bit(
+	          NULL,
+	          NULL,
+	          &value,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_value_item_get_value_64bit(
+	          value_item,
+	          NULL,
+	          NULL,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_value_item_get_value_64bit(
+	          value_item,
+	          NULL,
+	          &value,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_value_key_initialize(
+	          &( value_item->value_key ),
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "value_key",
+	 value_item->value_key );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases with an unsupported value type
+	 */
+	value_item->value_key->value_type = LIBREGF_VALUE_TYPE_STRING;
+
+	result = libregf_value_item_get_value_64bit(
+	          value_item,
+	          NULL,
+	          &value,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Set up a 64-bit integer value
+	 */
+	value_item->value_key->value_type                 = LIBREGF_VALUE_TYPE_INTEGER_64BIT_LITTLE_ENDIAN;
+	value_item->data_type                             = LIBREGF_VALUE_ITEM_DATA_TYPE_BUFFER;
+	value_item->data_buffer                           = (uint8_t *) memory_allocate(
+	                                                      sizeof( uint8_t ) * 8 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "data_buffer",
+	 value_item->data_buffer );
+
+	value_item->data_buffer[ 0 ]                      = 0x01;
+	value_item->data_buffer[ 1 ]                      = 0x02;
+	value_item->data_buffer[ 2 ]                      = 0x03;
+	value_item->data_buffer[ 3 ]                      = 0x04;
+	value_item->data_buffer[ 4 ]                      = 0x05;
+	value_item->data_buffer[ 5 ]                      = 0x06;
+	value_item->data_buffer[ 6 ]                      = 0x07;
+	value_item->data_buffer[ 7 ]                      = 0x08;
+	value_item->data_buffer_size                      = 8;
+
+	/* Test error case with a value data size value that is too small
+	 */
+	value_item->data_buffer_size                      = 4;
+
+	result = libregf_value_item_get_value_64bit(
+	          value_item,
+	          NULL,
+	          &value,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test regular case with a little-endian 64-bit integer
+	 */
+	value_item->data_buffer_size                      = 8;
+
+	result = libregf_value_item_get_value_64bit(
+	          value_item,
+	          NULL,
+	          &value,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	REGF_TEST_ASSERT_EQUAL_UINT64(
+	 "value",
+	 value,
+	 0x0807060504030201UL );
+
+	result = libregf_value_item_free(
+	          &value_item,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "value_item",
+	 value_item );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( value_item != NULL )
+	{
+		libregf_value_item_free(
+		 &value_item,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libregf_value_item_get_value_utf8_string_size function
+ * Returns 1 if successful or 0 if not
+ */
+int regf_test_value_item_get_value_utf8_string_size(
+     void )
+{
+	libcerror_error_t *error           = NULL;
+	libregf_value_item_t *value_item   = NULL;
+	size_t utf8_string_size            = 0;
+	int result                         = 0;
+
+	/* Initialize test
+	 */
+	result = libregf_value_item_initialize(
+	          &value_item,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "value_item",
+	 value_item );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libregf_value_item_get_value_utf8_string_size(
+	          NULL,
+	          NULL,
+	          &utf8_string_size,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_value_item_get_value_utf8_string_size(
+	          value_item,
+	          NULL,
+	          &utf8_string_size,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_value_key_initialize(
+	          &( value_item->value_key ),
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "value_key",
+	 value_item->value_key );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases with an unsupported value type
+	 */
+	value_item->value_key->value_type = LIBREGF_VALUE_TYPE_BINARY_DATA;
+
+	result = libregf_value_item_get_value_utf8_string_size(
+	          value_item,
+	          NULL,
+	          &utf8_string_size,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Set up a string value without value data
+	 */
+	value_item->value_key->value_type = LIBREGF_VALUE_TYPE_STRING;
+	value_item->data_type             = LIBREGF_VALUE_ITEM_DATA_TYPE_BUFFER;
+	value_item->data_buffer           = NULL;
+	value_item->data_buffer_size      = 0;
+
+	/* Test error case with a missing UTF-8 string size
+	 */
+	result = libregf_value_item_get_value_utf8_string_size(
+	          value_item,
+	          NULL,
+	          NULL,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test regular case without value data
+	 */
+	result = libregf_value_item_get_value_utf8_string_size(
+	          value_item,
+	          NULL,
+	          &utf8_string_size,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	REGF_TEST_ASSERT_EQUAL_SIZE(
+	 "utf8_string_size",
+	 utf8_string_size,
+	 (size_t) 0 );
+
+	/* Test regular case with the UTF-16 string "On"
+	 */
+	value_item->data_buffer           = (uint8_t *) memory_allocate(
+	                                          sizeof( uint8_t ) * 6 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "data_buffer",
+	 value_item->data_buffer );
+
+	value_item->data_buffer[ 0 ]      = 0x4f;
+	value_item->data_buffer[ 1 ]      = 0x00;
+	value_item->data_buffer[ 2 ]      = 0x6e;
+	value_item->data_buffer[ 3 ]      = 0x00;
+	value_item->data_buffer[ 4 ]      = 0x00;
+	value_item->data_buffer[ 5 ]      = 0x00;
+	value_item->data_buffer_size      = 6;
+
+	result = libregf_value_item_get_value_utf8_string_size(
+	          value_item,
+	          NULL,
+	          &utf8_string_size,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	REGF_TEST_ASSERT_EQUAL_SIZE(
+	 "utf8_string_size",
+	 utf8_string_size,
+	 (size_t) 3 );
+
+	result = libregf_value_item_free(
+	          &value_item,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "value_item",
+	 value_item );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( value_item != NULL )
+	{
+		libregf_value_item_free(
+		 &value_item,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libregf_value_item_get_value_utf8_string function
+ * Returns 1 if successful or 0 if not
+ */
+int regf_test_value_item_get_value_utf8_string(
+     void )
+{
+	uint8_t *utf8_string               = NULL;
+	libcerror_error_t *error           = NULL;
+	libregf_value_item_t *value_item   = NULL;
+	int result                         = 0;
+
+	/* Initialize test
+	 */
+	result = libregf_value_item_initialize(
+	          &value_item,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "value_item",
+	 value_item );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libregf_value_item_get_value_utf8_string(
+	          NULL,
+	          NULL,
+	          NULL,
+	          0,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_value_item_get_value_utf8_string(
+	          value_item,
+	          NULL,
+	          NULL,
+	          0,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_value_key_initialize(
+	          &( value_item->value_key ),
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "value_key",
+	 value_item->value_key );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases with an unsupported value type
+	 */
+	value_item->value_key->value_type = LIBREGF_VALUE_TYPE_INTEGER_32BIT_LITTLE_ENDIAN;
+
+	result = libregf_value_item_get_value_utf8_string(
+	          value_item,
+	          NULL,
+	          NULL,
+	          0,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Set up a string value with the UTF-16 string "On"
+	 */
+	value_item->value_key->value_type = LIBREGF_VALUE_TYPE_STRING;
+	value_item->data_type             = LIBREGF_VALUE_ITEM_DATA_TYPE_BUFFER;
+	value_item->data_buffer           = (uint8_t *) memory_allocate(
+	                                          sizeof( uint8_t ) * 6 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "data_buffer",
+	 value_item->data_buffer );
+
+	value_item->data_buffer[ 0 ]      = 0x4f;
+	value_item->data_buffer[ 1 ]      = 0x00;
+	value_item->data_buffer[ 2 ]      = 0x6e;
+	value_item->data_buffer[ 3 ]      = 0x00;
+	value_item->data_buffer[ 4 ]      = 0x00;
+	value_item->data_buffer[ 5 ]      = 0x00;
+	value_item->data_buffer_size      = 6;
+
+	utf8_string = (uint8_t *) memory_allocate(
+	                          sizeof( uint8_t ) * 8 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "utf8_string",
+	 utf8_string );
+
+	/* Test regular case
+	 */
+	result = libregf_value_item_get_value_utf8_string(
+	          value_item,
+	          NULL,
+	          utf8_string,
+	          8,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = memory_compare(
+	          utf8_string,
+	          (const void *) "On\0",
+	          3 );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	memory_free(
+	 utf8_string );
+
+	result = libregf_value_item_free(
+	          &value_item,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "value_item",
+	 value_item );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( utf8_string != NULL )
+	{
+		memory_free(
+		 utf8_string );
+
+		utf8_string = NULL;
+	}
+	if( value_item != NULL )
+	{
+		libregf_value_item_free(
+		 &value_item,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libregf_value_item_get_value_utf16_string_size function
+ * Returns 1 if successful or 0 if not
+ */
+int regf_test_value_item_get_value_utf16_string_size(
+     void )
+{
+	libcerror_error_t *error           = NULL;
+	libregf_value_item_t *value_item   = NULL;
+	size_t utf16_string_size           = 0;
+	int result                         = 0;
+
+	/* Initialize test
+	 */
+	result = libregf_value_item_initialize(
+	          &value_item,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "value_item",
+	 value_item );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libregf_value_item_get_value_utf16_string_size(
+	          NULL,
+	          NULL,
+	          &utf16_string_size,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_value_item_get_value_utf16_string_size(
+	          value_item,
+	          NULL,
+	          &utf16_string_size,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_value_key_initialize(
+	          &( value_item->value_key ),
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "value_key",
+	 value_item->value_key );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases with an unsupported value type
+	 */
+	value_item->value_key->value_type = LIBREGF_VALUE_TYPE_BINARY_DATA;
+
+	result = libregf_value_item_get_value_utf16_string_size(
+	          value_item,
+	          NULL,
+	          &utf16_string_size,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Set up a string value
+	 */
+	value_item->value_key->value_type = LIBREGF_VALUE_TYPE_STRING;
+	value_item->data_type             = LIBREGF_VALUE_ITEM_DATA_TYPE_BUFFER;
+	value_item->data_buffer           = (uint8_t *) memory_allocate(
+	                                          sizeof( uint8_t ) * 6 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "data_buffer",
+	 value_item->data_buffer );
+
+	/* Test regular case without value data
+	 */
+	value_item->data_buffer[ 0 ]      = 0x4f;
+	value_item->data_buffer[ 1 ]      = 0x00;
+	value_item->data_buffer[ 2 ]      = 0x6e;
+	value_item->data_buffer[ 3 ]      = 0x00;
+	value_item->data_buffer[ 4 ]      = 0x00;
+	value_item->data_buffer[ 5 ]      = 0x00;
+	value_item->data_buffer_size      = 0;
+
+	result = libregf_value_item_get_value_utf16_string_size(
+	          value_item,
+	          NULL,
+	          &utf16_string_size,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	REGF_TEST_ASSERT_EQUAL_SIZE(
+	 "utf16_string_size",
+	 utf16_string_size,
+	 (size_t) 0 );
+
+	/* Test regular case with the UTF-16 string "On"
+	 */
+	value_item->data_buffer_size      = 6;
+
+	result = libregf_value_item_get_value_utf16_string_size(
+	          value_item,
+	          NULL,
+	          &utf16_string_size,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	REGF_TEST_ASSERT_EQUAL_SIZE(
+	 "utf16_string_size",
+	 utf16_string_size,
+	 (size_t) 3 );
+
+	result = libregf_value_item_free(
+	          &value_item,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "value_item",
+	 value_item );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( value_item != NULL )
+	{
+		libregf_value_item_free(
+		 &value_item,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libregf_value_item_get_value_utf16_string function
+ * Returns 1 if successful or 0 if not
+ */
+int regf_test_value_item_get_value_utf16_string(
+     void )
+{
+	uint16_t expected_utf16_string[ 3 ] = { 0x004f, 0x006e, 0x0000 };
+	uint16_t *utf16_string             = NULL;
+	libcerror_error_t *error           = NULL;
+	libregf_value_item_t *value_item   = NULL;
+	int result                         = 0;
+
+	/* Initialize test
+	 */
+	result = libregf_value_item_initialize(
+	          &value_item,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "value_item",
+	 value_item );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libregf_value_item_get_value_utf16_string(
+	          NULL,
+	          NULL,
+	          NULL,
+	          0,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_value_item_get_value_utf16_string(
+	          value_item,
+	          NULL,
+	          NULL,
+	          0,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_value_key_initialize(
+	          &( value_item->value_key ),
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "value_key",
+	 value_item->value_key );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases with an unsupported value type
+	 */
+	value_item->value_key->value_type = LIBREGF_VALUE_TYPE_INTEGER_32BIT_LITTLE_ENDIAN;
+
+	result = libregf_value_item_get_value_utf16_string(
+	          value_item,
+	          NULL,
+	          NULL,
+	          0,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Set up a string value with the UTF-16 string "On"
+	 */
+	value_item->value_key->value_type = LIBREGF_VALUE_TYPE_STRING;
+	value_item->data_type             = LIBREGF_VALUE_ITEM_DATA_TYPE_BUFFER;
+	value_item->data_buffer           = (uint8_t *) memory_allocate(
+	                                          sizeof( uint8_t ) * 6 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "data_buffer",
+	 value_item->data_buffer );
+
+	value_item->data_buffer[ 0 ]      = 0x4f;
+	value_item->data_buffer[ 1 ]      = 0x00;
+	value_item->data_buffer[ 2 ]      = 0x6e;
+	value_item->data_buffer[ 3 ]      = 0x00;
+	value_item->data_buffer[ 4 ]      = 0x00;
+	value_item->data_buffer[ 5 ]      = 0x00;
+	value_item->data_buffer_size      = 6;
+
+	utf16_string = (uint16_t *) memory_allocate(
+	                            sizeof( uint16_t ) * 4 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "utf16_string",
+	 utf16_string );
+
+	/* Test regular case
+	 */
+	result = libregf_value_item_get_value_utf16_string(
+	          value_item,
+	          NULL,
+	          utf16_string,
+	          4,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = memory_compare(
+	          utf16_string,
+	          expected_utf16_string,
+	          sizeof( expected_utf16_string ) );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	memory_free(
+	 utf16_string );
+
+	result = libregf_value_item_free(
+	          &value_item,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "value_item",
+	 value_item );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( utf16_string != NULL )
+	{
+		memory_free(
+		 utf16_string );
+
+		utf16_string = NULL;
+	}
+	if( value_item != NULL )
+	{
+		libregf_value_item_free(
+		 &value_item,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libregf_value_item_get_value_binary_data_size function
+ * Returns 1 if successful or 0 if not
+ */
+int regf_test_value_item_get_value_binary_data_size(
+     void )
+{
+	libcerror_error_t *error           = NULL;
+	libregf_value_item_t *value_item   = NULL;
+	size_t binary_data_size            = 0;
+	int result                         = 0;
+
+	/* Initialize test
+	 */
+	result = libregf_value_item_initialize(
+	          &value_item,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "value_item",
+	 value_item );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libregf_value_item_get_value_binary_data_size(
+	          NULL,
+	          &binary_data_size,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_value_item_get_value_binary_data_size(
+	          value_item,
+	          NULL,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_value_key_initialize(
+	          &( value_item->value_key ),
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "value_key",
+	 value_item->value_key );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases with an unsupported value type
+	 */
+	value_item->value_key->value_type = LIBREGF_VALUE_TYPE_STRING;
+
+	result = libregf_value_item_get_value_binary_data_size(
+	          value_item,
+	          &binary_data_size,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Set up a binary data value
+	 */
+	value_item->value_key->value_type = LIBREGF_VALUE_TYPE_BINARY_DATA;
+	value_item->data_type             = LIBREGF_VALUE_ITEM_DATA_TYPE_BUFFER;
+	value_item->data_buffer           = (uint8_t *) memory_allocate(
+	                                          sizeof( uint8_t ) * 4 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "data_buffer",
+	 value_item->data_buffer );
+
+	value_item->data_buffer[ 0 ]      = 0x01;
+	value_item->data_buffer[ 1 ]      = 0x02;
+	value_item->data_buffer[ 2 ]      = 0x03;
+	value_item->data_buffer[ 3 ]      = 0x04;
+	value_item->data_buffer_size      = 4;
+
+	/* Test regular case
+	 */
+	result = libregf_value_item_get_value_binary_data_size(
+	          value_item,
+	          &binary_data_size,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	REGF_TEST_ASSERT_EQUAL_SIZE(
+	 "binary_data_size",
+	 binary_data_size,
+	 (size_t) 4 );
+
+	result = libregf_value_item_free(
+	          &value_item,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "value_item",
+	 value_item );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( value_item != NULL )
+	{
+		libregf_value_item_free(
+		 &value_item,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libregf_value_item_get_value_binary_data function
+ * Returns 1 if successful or 0 if not
+ */
+int regf_test_value_item_get_value_binary_data(
+     void )
+{
+	uint8_t *binary_data               = NULL;
+	libcerror_error_t *error           = NULL;
+	libregf_value_item_t *value_item   = NULL;
+	int result                         = 0;
+
+	/* Initialize test
+	 */
+	result = libregf_value_item_initialize(
+	          &value_item,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "value_item",
+	 value_item );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libregf_value_item_get_value_binary_data(
+	          NULL,
+	          NULL,
+	          NULL,
+	          0,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_value_item_get_value_binary_data(
+	          value_item,
+	          NULL,
+	          NULL,
+	          0,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_value_key_initialize(
+	          &( value_item->value_key ),
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "value_key",
+	 value_item->value_key );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases with an unsupported value type
+	 */
+	value_item->value_key->value_type = LIBREGF_VALUE_TYPE_STRING;
+
+	result = libregf_value_item_get_value_binary_data(
+	          value_item,
+	          NULL,
+	          NULL,
+	          0,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Set up a binary data value
+	 */
+	value_item->value_key->value_type = LIBREGF_VALUE_TYPE_BINARY_DATA;
+	value_item->data_type             = LIBREGF_VALUE_ITEM_DATA_TYPE_BUFFER;
+	value_item->data_buffer           = (uint8_t *) memory_allocate(
+	                                          sizeof( uint8_t ) * 4 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "data_buffer",
+	 value_item->data_buffer );
+
+	value_item->data_buffer[ 0 ]      = 0x01;
+	value_item->data_buffer[ 1 ]      = 0x02;
+	value_item->data_buffer[ 2 ]      = 0x03;
+	value_item->data_buffer[ 3 ]      = 0x04;
+	value_item->data_buffer_size      = 4;
+
+	binary_data = (uint8_t *) memory_allocate(
+	                        sizeof( uint8_t ) * 8 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "binary_data",
+	 binary_data );
+
+	/* Test error case with a binary data size that is too small
+	 */
+	result = libregf_value_item_get_value_binary_data(
+	          value_item,
+	          NULL,
+	          binary_data,
+	          2,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test regular case
+	 */
+	result = libregf_value_item_get_value_binary_data(
+	          value_item,
+	          NULL,
+	          binary_data,
+	          8,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	uint8_t expected_binary_data[ 4 ] = { 0x01, 0x02, 0x03, 0x04 };
+
+	result = memory_compare(
+	          binary_data,
+	          expected_binary_data,
+	          sizeof( expected_binary_data ) );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	memory_free(
+	 binary_data );
+
+	result = libregf_value_item_free(
+	          &value_item,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "value_item",
+	 value_item );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( binary_data != NULL )
+	{
+		memory_free(
+		 binary_data );
+
+		binary_data = NULL;
+	}
+	if( value_item != NULL )
+	{
+		libregf_value_item_free(
+		 &value_item,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libregf_value_item_get_value_multi_string function
+ * Returns 1 if successful or 0 if not
+ */
+int regf_test_value_item_get_value_multi_string(
+     void )
+{
+	int expected_number_of_strings   = 0;
+	libregf_multi_string_t *multi_string = NULL;
+	libcerror_error_t *error           = NULL;
+	libregf_value_item_t *value_item   = NULL;
+	int number_of_strings              = 0;
+	int result                         = 0;
+
+	/* Initialize test
+	 */
+	result = libregf_value_item_initialize(
+	          &value_item,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "value_item",
+	 value_item );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libregf_value_item_get_value_multi_string(
+	          NULL,
+	          NULL,
+	          &multi_string,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_value_item_get_value_multi_string(
+	          value_item,
+	          NULL,
+	          NULL,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_value_key_initialize(
+	          &( value_item->value_key ),
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "value_key",
+	 value_item->value_key );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases with an unsupported value type
+	 */
+	value_item->value_key->value_type = LIBREGF_VALUE_TYPE_STRING;
+
+	result = libregf_value_item_get_value_multi_string(
+	          value_item,
+	          NULL,
+	          &multi_string,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Set up a multi string value with the UTF-16 string "On"
+	 */
+	value_item->value_key->value_type = LIBREGF_VALUE_TYPE_MULTI_VALUE_STRING;
+	value_item->data_type             = LIBREGF_VALUE_ITEM_DATA_TYPE_BUFFER;
+	value_item->data_buffer           = (uint8_t *) memory_allocate(
+	                                          sizeof( uint8_t ) * 8 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "data_buffer",
+	 value_item->data_buffer );
+
+	value_item->data_buffer[ 0 ]      = 0x4f;
+	value_item->data_buffer[ 1 ]      = 0x00;
+	value_item->data_buffer[ 2 ]      = 0x6e;
+	value_item->data_buffer[ 3 ]      = 0x00;
+	value_item->data_buffer[ 4 ]      = 0x00;
+	value_item->data_buffer[ 5 ]      = 0x00;
+	value_item->data_buffer[ 6 ]      = 0x00;
+	value_item->data_buffer[ 7 ]      = 0x00;
+	value_item->data_buffer_size      = 8;
+
+	/* Test regular case
+	 */
+	result = libregf_value_item_get_value_multi_string(
+	          value_item,
+	          NULL,
+	          &multi_string,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "multi_string",
+	 multi_string );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libregf_multi_string_get_number_of_strings(
+	          multi_string,
+	          &number_of_strings,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	expected_number_of_strings = 1;
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "number_of_strings",
+	 number_of_strings,
+	 expected_number_of_strings );
+
+	result = libregf_multi_string_free(
+	          &multi_string,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "multi_string",
+	 multi_string );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libregf_value_item_free(
+	          &value_item,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "value_item",
+	 value_item );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( multi_string != NULL )
+	{
+		libregf_multi_string_free(
+		 &multi_string,
+		 NULL );
+	}
+	if( value_item != NULL )
+	{
+		libregf_value_item_free(
+		 &value_item,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBREGF_DLL_IMPORT ) */
 
 /* The main program
@@ -2821,23 +5075,41 @@ int main(
 	 value_item,
 	 file_io_handle );
 
-	/* TODO: add tests for libregf_value_item_get_value_32bit */
+	REGF_TEST_RUN(
+	 "libregf_value_item_get_value_32bit",
+	 regf_test_value_item_get_value_32bit );
 
-	/* TODO: add tests for libregf_value_item_get_value_64bit */
+	REGF_TEST_RUN(
+	 "libregf_value_item_get_value_64bit",
+	 regf_test_value_item_get_value_64bit );
 
-	/* TODO: add tests for libregf_value_item_get_value_utf8_string_size */
+	REGF_TEST_RUN(
+	 "libregf_value_item_get_value_utf8_string_size",
+	 regf_test_value_item_get_value_utf8_string_size );
 
-	/* TODO: add tests for libregf_value_item_get_value_utf8_string */
+	REGF_TEST_RUN(
+	 "libregf_value_item_get_value_utf8_string",
+	 regf_test_value_item_get_value_utf8_string );
 
-	/* TODO: add tests for libregf_value_item_get_value_utf16_string_size */
+	REGF_TEST_RUN(
+	 "libregf_value_item_get_value_utf16_string_size",
+	 regf_test_value_item_get_value_utf16_string_size );
 
-	/* TODO: add tests for libregf_value_item_get_value_utf16_string */
+	REGF_TEST_RUN(
+	 "libregf_value_item_get_value_utf16_string",
+	 regf_test_value_item_get_value_utf16_string );
 
-	/* TODO: add tests for libregf_value_item_get_value_binary_data_size */
+	REGF_TEST_RUN(
+	 "libregf_value_item_get_value_binary_data_size",
+	 regf_test_value_item_get_value_binary_data_size );
 
-	/* TODO: add tests for libregf_value_item_get_value_binary_data */
+	REGF_TEST_RUN(
+	 "libregf_value_item_get_value_binary_data",
+	 regf_test_value_item_get_value_binary_data );
 
-	/* TODO: add tests for libregf_value_item_get_value_multi_string */
+	REGF_TEST_RUN(
+	 "libregf_value_item_get_value_multi_string",
+	 regf_test_value_item_get_value_multi_string );
 
 	/* Clean up file IO handle
 	 */

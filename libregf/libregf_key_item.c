@@ -2358,6 +2358,89 @@ int libregf_key_item_get_sub_key_descriptor_by_index(
 	return( 1 );
 }
 
+/* Retrieves the index of the first sub key descriptor with a specific name hash
+ * Note that the name hash is only stored in a hash leaf ("lh") sub key list and
+ * that the stored name hash is not validated
+ * Returns 1 if successful, 0 if no such sub key descriptor or -1 on error
+ */
+int libregf_key_item_get_sub_key_descriptor_index_by_hash(
+     libregf_key_item_t *key_item,
+     uint32_t name_hash,
+     int *sub_key_descriptor_index,
+     libcerror_error_t **error )
+{
+	libregf_key_descriptor_t *sub_key_descriptor = NULL;
+	static char *function                        = "libregf_key_item_get_sub_key_descriptor_index_by_hash";
+	int descriptor_index                         = 0;
+	int number_of_sub_key_descriptors            = 0;
+
+	if( key_item == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid key item.",
+		 function );
+
+		return( -1 );
+	}
+	if( sub_key_descriptor_index == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid sub key descriptor index.",
+		 function );
+
+		return( -1 );
+	}
+	if( libcdata_array_get_number_of_entries(
+	     key_item->sub_key_descriptors,
+	     &number_of_sub_key_descriptors,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+		 "%s: unable to retrieve number of entries from sub key descriptors array.",
+		 function );
+
+		return( -1 );
+	}
+	for( descriptor_index = 0;
+	     descriptor_index < number_of_sub_key_descriptors;
+	     descriptor_index++ )
+	{
+		if( libcdata_array_get_entry_by_index(
+		     key_item->sub_key_descriptors,
+		     descriptor_index,
+		     (intptr_t **) &sub_key_descriptor,
+		     error ) != 1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+			 "%s: unable to retrieve sub key descriptor: %d from array.",
+			 function,
+			 descriptor_index );
+
+			return( -1 );
+		}
+		if( ( sub_key_descriptor != NULL )
+		 && ( sub_key_descriptor->hash_value == name_hash ) )
+		{
+			*sub_key_descriptor_index = descriptor_index;
+
+			return( 1 );
+		}
+	}
+	return( 0 );
+}
+
 /* Retrieves the sub key descriptor for the specific UTF-8 encoded name
  * Returns 1 if successful, 0 if no such value or -1 on error
  */
@@ -2374,6 +2457,7 @@ int libregf_key_item_get_sub_key_descriptor_by_utf8_name(
 	libregf_key_descriptor_t *safe_sub_key_descriptor = NULL;
 	libregf_named_key_t *named_key                    = NULL;
 	static char *function                             = "libregf_key_item_get_sub_key_descriptor_by_utf8_name";
+	int number_of_compared_descriptors                = 0;
 	int number_of_sub_key_descriptors                 = 0;
 	int result                                        = 0;
 	int sub_key_descriptor_index                      = 0;
@@ -2413,9 +2497,6 @@ int libregf_key_item_get_sub_key_descriptor_by_utf8_name(
 	}
 	*sub_key_descriptor = NULL;
 
-/* TODO think of caching and/or optimization
- * e.g. mapping sub key descriptors to name search tree?
- */
 	if( libcdata_array_get_number_of_entries(
 	     key_item->sub_key_descriptors,
 	     &number_of_sub_key_descriptors,
@@ -2430,9 +2511,27 @@ int libregf_key_item_get_sub_key_descriptor_by_utf8_name(
 
 		goto on_error;
 	}
-	for( sub_key_descriptor_index = 0;
-	     sub_key_descriptor_index < number_of_sub_key_descriptors;
-	     sub_key_descriptor_index++ )
+	/* Start with the sub key that has a matching stored name hash, if available, and
+	 * fall back to comparing the names of the remaining sub keys
+	 */
+	if( libregf_key_item_get_sub_key_descriptor_index_by_hash(
+	     key_item,
+	     name_hash,
+	     &sub_key_descriptor_index,
+	     error ) == -1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+		 "%s: unable to retrieve sub key descriptor index by hash.",
+		 function );
+
+		goto on_error;
+	}
+	for( number_of_compared_descriptors = 0;
+	     number_of_compared_descriptors < number_of_sub_key_descriptors;
+	     number_of_compared_descriptors++ )
 	{
 		if( libcdata_array_get_entry_by_index(
 		     key_item->sub_key_descriptors,
@@ -2530,8 +2629,14 @@ int libregf_key_item_get_sub_key_descriptor_by_utf8_name(
 		{
 			break;
 		}
+		sub_key_descriptor_index++;
+
+		if( sub_key_descriptor_index >= number_of_sub_key_descriptors )
+		{
+			sub_key_descriptor_index = 0;
+		}
 	}
-	if( sub_key_descriptor_index >= number_of_sub_key_descriptors )
+	if( number_of_compared_descriptors >= number_of_sub_key_descriptors )
 	{
 		return( 0 );
 	}
@@ -2565,6 +2670,7 @@ int libregf_key_item_get_sub_key_descriptor_by_utf16_name(
 	libregf_key_descriptor_t *safe_sub_key_descriptor = NULL;
 	libregf_named_key_t *named_key                    = NULL;
 	static char *function                             = "libregf_key_item_get_sub_key_descriptor_by_utf16_name";
+	int number_of_compared_descriptors                = 0;
 	int number_of_sub_key_descriptors                 = 0;
 	int result                                        = 0;
 	int sub_key_descriptor_index                      = 0;
@@ -2604,9 +2710,6 @@ int libregf_key_item_get_sub_key_descriptor_by_utf16_name(
 	}
 	*sub_key_descriptor = NULL;
 
-/* TODO think of caching and/or optimization
- * e.g. mapping sub key descriptors to name search tree?
- */
 	if( libcdata_array_get_number_of_entries(
 	     key_item->sub_key_descriptors,
 	     &number_of_sub_key_descriptors,
@@ -2621,9 +2724,27 @@ int libregf_key_item_get_sub_key_descriptor_by_utf16_name(
 
 		goto on_error;
 	}
-	for( sub_key_descriptor_index = 0;
-	     sub_key_descriptor_index < number_of_sub_key_descriptors;
-	     sub_key_descriptor_index++ )
+	/* Start with the sub key that has a matching stored name hash, if available, and
+	 * fall back to comparing the names of the remaining sub keys
+	 */
+	if( libregf_key_item_get_sub_key_descriptor_index_by_hash(
+	     key_item,
+	     name_hash,
+	     &sub_key_descriptor_index,
+	     error ) == -1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+		 "%s: unable to retrieve sub key descriptor index by hash.",
+		 function );
+
+		goto on_error;
+	}
+	for( number_of_compared_descriptors = 0;
+	     number_of_compared_descriptors < number_of_sub_key_descriptors;
+	     number_of_compared_descriptors++ )
 	{
 		if( libcdata_array_get_entry_by_index(
 		     key_item->sub_key_descriptors,
@@ -2721,8 +2842,14 @@ int libregf_key_item_get_sub_key_descriptor_by_utf16_name(
 		{
 			break;
 		}
+		sub_key_descriptor_index++;
+
+		if( sub_key_descriptor_index >= number_of_sub_key_descriptors )
+		{
+			sub_key_descriptor_index = 0;
+		}
 	}
-	if( sub_key_descriptor_index >= number_of_sub_key_descriptors )
+	if( number_of_compared_descriptors >= number_of_sub_key_descriptors )
 	{
 		return( 0 );
 	}

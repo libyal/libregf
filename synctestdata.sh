@@ -14,5 +14,11 @@ for TEST_FILE in ${TEST_FILES}
 do
 	URL="https://raw.githubusercontent.com/log2timeline/dfwinreg/refs/heads/main/test_data/${TEST_FILE}"
 
-	curl -L -o "${TESTS_INPUT_DIRECTORY}/${TEST_SET}/${TEST_FILE}" ${URL}
+        FILE="${TESTS_INPUT_DIRECTORY}/${TEST_SET}/${TEST_FILE}"
+
+	if ! curl -L -f -sS --retry 3 --retry-delay 2 -o "${FILE}" "${URL}";
+	then
+		echo "Unable to download: ${URL}"
+		exit 1
+	fi
 done

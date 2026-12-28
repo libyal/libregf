@@ -251,6 +251,12 @@ int libregf_key_item_get_sub_key_descriptor_by_index(
      libregf_key_descriptor_t **sub_key_descriptor,
      libcerror_error_t **error );
 
+int libregf_key_item_get_sub_key_descriptor_index_by_hash(
+     libregf_key_item_t *key_item,
+     uint32_t name_hash,
+     int *sub_key_descriptor_index,
+     libcerror_error_t **error );
+
 int libregf_key_item_get_sub_key_descriptor_by_utf8_name(
      libregf_key_item_t *key_item,
      libbfio_handle_t *file_io_handle,

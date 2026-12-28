@@ -37,6 +37,7 @@
 
 #include "../libregf/libregf_hive_bins_list.h"
 #include "../libregf/libregf_io_handle.h"
+#include "../libregf/libregf_key_descriptor.h"
 #include "../libregf/libregf_key_item.h"
 #include "../libregf/libregf_named_key.h"
 
@@ -553,6 +554,44 @@ uint8_t regf_test_key_item_data1[ 8192 ] = {
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+/* Hive bin with a root key that has the sub keys: Alpha, Bravo, Charlie and Delta
+ * The name hash of Charlie in the hash leaf ("lh") sub key list is incorrect
+ */
+uint8_t regf_test_key_item_hive_bin_data1[ 4096 ] = {
+	0x68, 0x62, 0x69, 0x6e, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0xa8, 0xff, 0xff, 0xff, 0x6e, 0x6b, 0x20, 0x00, 0x00, 0x18, 0x0b, 0x0f, 0x7b, 0xaf, 0xd6, 0x01,
+	0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff,
+	0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x05, 0x00, 0x00, 0x00,
+	0x41, 0x6c, 0x70, 0x68, 0x61, 0x00, 0x00, 0x00, 0xa8, 0xff, 0xff, 0xff, 0x6e, 0x6b, 0x20, 0x00,
+	0x00, 0x18, 0x0b, 0x0f, 0x7b, 0xaf, 0xd6, 0x01, 0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+	0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x05, 0x00, 0x00, 0x00, 0x42, 0x72, 0x61, 0x76, 0x6f, 0x00, 0x00, 0x00,
+	0xa8, 0xff, 0xff, 0xff, 0x6e, 0x6b, 0x20, 0x00, 0x00, 0x18, 0x0b, 0x0f, 0x7b, 0xaf, 0xd6, 0x01,
+	0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff,
+	0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x00, 0x00,
+	0x43, 0x68, 0x61, 0x72, 0x6c, 0x69, 0x65, 0x00, 0xa8, 0xff, 0xff, 0xff, 0x6e, 0x6b, 0x20, 0x00,
+	0x00, 0x18, 0x0b, 0x0f, 0x7b, 0xaf, 0xd6, 0x01, 0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+	0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x05, 0x00, 0x00, 0x00, 0x44, 0x65, 0x6c, 0x74, 0x61, 0x00, 0x00, 0x00,
+	0xd8, 0xff, 0xff, 0xff, 0x6c, 0x68, 0x04, 0x00, 0x20, 0x00, 0x00, 0x00, 0x46, 0x49, 0x7f, 0x07,
+	0x78, 0x00, 0x00, 0x00, 0x42, 0x37, 0xa0, 0x07, 0xd0, 0x00, 0x00, 0x00, 0xbd, 0x37, 0x5d, 0x37,
+	0x28, 0x01, 0x00, 0x00, 0x66, 0x97, 0xcf, 0x07, 0xa8, 0xff, 0xff, 0xff, 0x6e, 0x6b, 0x20, 0x00,
+	0x00, 0x18, 0x0b, 0x0f, 0x7b, 0xaf, 0xd6, 0x01, 0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff,
+	0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x01, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff,
+	0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x52, 0x6f, 0x6f, 0x74, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x0e, 0x00, 0x00 };
 
 #if defined( __GNUC__ ) && !defined( LIBREGF_DLL_IMPORT )
 
@@ -2006,6 +2045,421 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libregf_key_item_get_sub_key_descriptor_index_by_hash function
+ * Returns 1 if successful or 0 if not
+ */
+int regf_test_key_item_get_sub_key_descriptor_index_by_hash(
+     libregf_key_item_t *key_item )
+{
+	libcerror_error_t *error     = NULL;
+	int result                   = 0;
+	int sub_key_descriptor_index = 0;
+
+	/* Test regular cases
+	 */
+	result = libregf_key_item_get_sub_key_descriptor_index_by_hash(
+	          key_item,
+	          0x07a03742UL,
+	          &sub_key_descriptor_index,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "sub_key_descriptor_index",
+	 sub_key_descriptor_index,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test with a name hash that is not in the sub key list
+	 */
+	result = libregf_key_item_get_sub_key_descriptor_index_by_hash(
+	          key_item,
+	          0x375d37bcUL,
+	          &sub_key_descriptor_index,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "sub_key_descriptor_index",
+	 sub_key_descriptor_index,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libregf_key_item_get_sub_key_descriptor_index_by_hash(
+	          NULL,
+	          0x07a03742UL,
+	          &sub_key_descriptor_index,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_key_item_get_sub_key_descriptor_index_by_hash(
+	          key_item,
+	          0x07a03742UL,
+	          NULL,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libregf_key_item_get_sub_key_descriptor_by_utf8_name function
+ * Returns 1 if successful or 0 if not
+ */
+int regf_test_key_item_get_sub_key_descriptor_by_utf8_name(
+     libregf_key_item_t *key_item,
+     libbfio_handle_t *file_io_handle,
+     libregf_hive_bins_list_t *hive_bins_list )
+{
+	libcerror_error_t *error                     = NULL;
+	libregf_key_descriptor_t *sub_key_descriptor = NULL;
+	int result                                   = 0;
+
+	/* Test with a matching name hash
+	 */
+	result = libregf_key_item_get_sub_key_descriptor_by_utf8_name(
+	          key_item,
+	          file_io_handle,
+	          hive_bins_list,
+	          0x07cf9766UL,
+	          (uint8_t *) "DELTA",
+	          5,
+	          &sub_key_descriptor,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "sub_key_descriptor",
+	 sub_key_descriptor );
+
+	REGF_TEST_ASSERT_EQUAL_UINT32(
+	 "sub_key_descriptor->key_offset",
+	 sub_key_descriptor->key_offset,
+	 (uint32_t) 296 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test with an incorrect name hash in the sub key list
+	 */
+	result = libregf_key_item_get_sub_key_descriptor_by_utf8_name(
+	          key_item,
+	          file_io_handle,
+	          hive_bins_list,
+	          0x375d37bcUL,
+	          (uint8_t *) "Charlie",
+	          7,
+	          &sub_key_descriptor,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "sub_key_descriptor",
+	 sub_key_descriptor );
+
+	REGF_TEST_ASSERT_EQUAL_UINT32(
+	 "sub_key_descriptor->key_offset",
+	 sub_key_descriptor->key_offset,
+	 (uint32_t) 208 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test with a name that does not exist
+	 */
+	result = libregf_key_item_get_sub_key_descriptor_by_utf8_name(
+	          key_item,
+	          file_io_handle,
+	          hive_bins_list,
+	          0x0036c593UL,
+	          (uint8_t *) "Echo",
+	          4,
+	          &sub_key_descriptor,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "sub_key_descriptor",
+	 sub_key_descriptor );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libregf_key_item_get_sub_key_descriptor_by_utf8_name(
+	          NULL,
+	          file_io_handle,
+	          hive_bins_list,
+	          0x07cf9766UL,
+	          (uint8_t *) "DELTA",
+	          5,
+	          &sub_key_descriptor,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_key_item_get_sub_key_descriptor_by_utf8_name(
+	          key_item,
+	          file_io_handle,
+	          NULL,
+	          0x07cf9766UL,
+	          (uint8_t *) "DELTA",
+	          5,
+	          &sub_key_descriptor,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libregf_key_item_get_sub_key_descriptor_by_utf16_name function
+ * Returns 1 if successful or 0 if not
+ */
+int regf_test_key_item_get_sub_key_descriptor_by_utf16_name(
+     libregf_key_item_t *key_item,
+     libbfio_handle_t *file_io_handle,
+     libregf_hive_bins_list_t *hive_bins_list )
+{
+	uint16_t utf16_delta[ 5 ] = { 'D', 'E', 'L', 'T', 'A' };
+	uint16_t utf16_charlie[ 7 ] = { 'C', 'h', 'a', 'r', 'l', 'i', 'e' };
+	uint16_t utf16_echo[ 4 ] = { 'E', 'c', 'h', 'o' };
+
+	libcerror_error_t *error                     = NULL;
+	libregf_key_descriptor_t *sub_key_descriptor = NULL;
+	int result                                   = 0;
+
+	/* Test with a matching name hash
+	 */
+	result = libregf_key_item_get_sub_key_descriptor_by_utf16_name(
+	          key_item,
+	          file_io_handle,
+	          hive_bins_list,
+	          0x07cf9766UL,
+	          utf16_delta,
+	          5,
+	          &sub_key_descriptor,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "sub_key_descriptor",
+	 sub_key_descriptor );
+
+	REGF_TEST_ASSERT_EQUAL_UINT32(
+	 "sub_key_descriptor->key_offset",
+	 sub_key_descriptor->key_offset,
+	 (uint32_t) 296 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test with an incorrect name hash in the sub key list
+	 */
+	result = libregf_key_item_get_sub_key_descriptor_by_utf16_name(
+	          key_item,
+	          file_io_handle,
+	          hive_bins_list,
+	          0x375d37bcUL,
+	          utf16_charlie,
+	          7,
+	          &sub_key_descriptor,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "sub_key_descriptor",
+	 sub_key_descriptor );
+
+	REGF_TEST_ASSERT_EQUAL_UINT32(
+	 "sub_key_descriptor->key_offset",
+	 sub_key_descriptor->key_offset,
+	 (uint32_t) 208 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test with a name that does not exist
+	 */
+	result = libregf_key_item_get_sub_key_descriptor_by_utf16_name(
+	          key_item,
+	          file_io_handle,
+	          hive_bins_list,
+	          0x0036c593UL,
+	          utf16_echo,
+	          4,
+	          &sub_key_descriptor,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "sub_key_descriptor",
+	 sub_key_descriptor );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libregf_key_item_get_sub_key_descriptor_by_utf16_name(
+	          NULL,
+	          file_io_handle,
+	          hive_bins_list,
+	          0x07cf9766UL,
+	          utf16_delta,
+	          5,
+	          &sub_key_descriptor,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_key_item_get_sub_key_descriptor_by_utf16_name(
+	          key_item,
+	          file_io_handle,
+	          NULL,
+	          0x07cf9766UL,
+	          utf16_delta,
+	          5,
+	          &sub_key_descriptor,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBREGF_DLL_IMPORT ) */
 
 /* The main program
@@ -2022,9 +2476,12 @@ int main(
 {
 #if defined( __GNUC__ ) && !defined( LIBREGF_DLL_IMPORT )
 
-	libcerror_error_t *error     = NULL;
-	libregf_key_item_t *key_item = NULL;
-	int result                   = 0;
+	libbfio_handle_t *file_io_handle         = NULL;
+	libcerror_error_t *error                 = NULL;
+	libregf_hive_bins_list_t *hive_bins_list = NULL;
+	libregf_io_handle_t *io_handle           = NULL;
+	libregf_key_item_t *key_item             = NULL;
+	int result                               = 0;
 
 #endif /* defined( __GNUC__ ) && !defined( LIBREGF_DLL_IMPORT ) */
 
@@ -2128,6 +2585,198 @@ int main(
 	 "error",
 	 error );
 
+	/* Initialize test
+	 */
+	result = libregf_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "io_handle",
+	 io_handle );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libregf_hive_bins_list_initialize(
+	          &hive_bins_list,
+	          io_handle,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "hive_bins_list",
+	 hive_bins_list );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libregf_hive_bins_list_append_bin(
+	          hive_bins_list,
+	          0,
+	          4096,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = regf_test_open_file_io_handle(
+	          &file_io_handle,
+	          regf_test_key_item_hive_bin_data1,
+	          4096,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libregf_key_item_initialize(
+	          &key_item,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "key_item",
+	 key_item );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libregf_key_item_read(
+	          key_item,
+	          file_io_handle,
+	          hive_bins_list,
+	          424,
+	          0,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Run tests
+	 */
+	REGF_TEST_RUN_WITH_ARGS(
+	 "libregf_key_item_get_sub_key_descriptor_index_by_hash",
+	 regf_test_key_item_get_sub_key_descriptor_index_by_hash,
+	 key_item );
+
+	REGF_TEST_RUN_WITH_ARGS(
+	 "libregf_key_item_get_sub_key_descriptor_by_utf8_name",
+	 regf_test_key_item_get_sub_key_descriptor_by_utf8_name,
+	 key_item,
+	 file_io_handle,
+	 hive_bins_list );
+
+	REGF_TEST_RUN_WITH_ARGS(
+	 "libregf_key_item_get_sub_key_descriptor_by_utf16_name",
+	 regf_test_key_item_get_sub_key_descriptor_by_utf16_name,
+	 key_item,
+	 file_io_handle,
+	 hive_bins_list );
+
+	/* Clean up
+	 */
+	result = libregf_key_item_free(
+	          &key_item,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "key_item",
+	 key_item );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = regf_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libregf_hive_bins_list_free(
+	          &hive_bins_list,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "hive_bins_list",
+	 hive_bins_list );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libregf_io_handle_free(
+	          &io_handle,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "io_handle",
+	 io_handle );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 #endif /* !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 ) */
 #endif /* defined( __GNUC__ ) && !defined( LIBREGF_DLL_IMPORT ) */
 
@@ -2145,6 +2794,24 @@ on_error:
 	{
 		libregf_key_item_free(
 		 &key_item,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
+	if( hive_bins_list != NULL )
+	{
+		libregf_hive_bins_list_free(
+		 &hive_bins_list,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libregf_io_handle_free(
+		 &io_handle,
 		 NULL );
 	}
 #endif /* defined( __GNUC__ ) && !defined( LIBREGF_DLL_IMPORT ) */

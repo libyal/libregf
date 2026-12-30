@@ -52,13 +52,20 @@ check_PROGRAMS = \
 	regf_test_key \
 	regf_test_key_descriptor \
 	regf_test_key_item \
+	regf_test_key_tree \
 	regf_test_multi_string \
 	regf_test_named_key \
 	regf_test_notify \
 	regf_test_security_key \
 	regf_test_sub_key_list \
 	regf_test_support \
+	regf_test_tools_export_handle \
+	regf_test_tools_getopt \
 	regf_test_tools_info_handle \
+	regf_test_tools_log_handle \
+	regf_test_tools_mount_file_entry \
+	regf_test_tools_mount_file_system \
+	regf_test_tools_mount_handle \
 	regf_test_tools_mount_path_string \
 	regf_test_tools_output \
 	regf_test_tools_signal \
@@ -126,6 +133,8 @@ regf_test_data_type_LDADD = \
 
 regf_test_dirty_vector_SOURCES = \
 	regf_test_dirty_vector.c \
+	regf_test_functions.c regf_test_functions.h \
+	regf_test_libbfio.h \
 	regf_test_libcerror.h \
 	regf_test_libregf.h \
 	regf_test_macros.h \
@@ -133,6 +142,14 @@ regf_test_dirty_vector_SOURCES = \
 	regf_test_unused.h
 
 regf_test_dirty_vector_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libregf/libregf.la \
 	@LIBCERROR_LIBADD@
 
@@ -146,6 +163,7 @@ regf_test_error_LDADD = \
 	../libregf/libregf.la
 
 regf_test_file_SOURCES = \
+	regf_test_data.c regf_test_data.h \
 	regf_test_file.c \
 	regf_test_functions.c regf_test_functions.h \
 	regf_test_getopt.c regf_test_getopt.h \
@@ -290,7 +308,10 @@ regf_test_io_handle_LDADD = \
 	@LIBCERROR_LIBADD@
 
 regf_test_key_SOURCES = \
+	regf_test_data.c regf_test_data.h \
+	regf_test_functions.c regf_test_functions.h \
 	regf_test_key.c \
+	regf_test_libbfio.h \
 	regf_test_libcerror.h \
 	regf_test_libregf.h \
 	regf_test_macros.h \
@@ -298,8 +319,18 @@ regf_test_key_SOURCES = \
 	regf_test_unused.h
 
 regf_test_key_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libregf/libregf.la \
-	@LIBCERROR_LIBADD@
+	@LIBCTHREADS_LIBADD@ \
+	@LIBCERROR_LIBADD@ \
+	@PTHREAD_LIBADD@
 
 regf_test_key_descriptor_SOURCES = \
 	regf_test_key_descriptor.c \
@@ -324,6 +355,31 @@ regf_test_key_item_SOURCES = \
 	regf_test_unused.h
 
 regf_test_key_item_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libregf/libregf.la \
+	@LIBCTHREADS_LIBADD@ \
+	@LIBCERROR_LIBADD@ \
+	@PTHREAD_LIBADD@
+
+regf_test_key_tree_SOURCES = \
+	regf_test_data.c regf_test_data.h \
+	regf_test_functions.c regf_test_functions.h \
+	regf_test_key_tree.c \
+	regf_test_libbfio.h \
+	regf_test_libcerror.h \
+	regf_test_libregf.h \
+	regf_test_macros.h \
+	regf_test_memory.c regf_test_memory.h \
+	regf_test_unused.h
+
+regf_test_key_tree_LDADD = \
 	@LIBBFIO_LIBADD@ \
 	@LIBCPATH_LIBADD@ \
 	@LIBCFILE_LIBADD@ \
@@ -362,6 +418,7 @@ regf_test_named_key_LDADD = \
 	@LIBCERROR_LIBADD@
 
 regf_test_notify_SOURCES = \
+	regf_test_function_hooks.c regf_test_function_hooks.h \
 	regf_test_libcerror.h \
 	regf_test_libregf.h \
 	regf_test_macros.h \
@@ -397,6 +454,7 @@ regf_test_sub_key_list_LDADD = \
 	@LIBCERROR_LIBADD@
 
 regf_test_support_SOURCES = \
+	regf_test_data.c regf_test_data.h \
 	regf_test_functions.c regf_test_functions.h \
 	regf_test_getopt.c regf_test_getopt.h \
 	regf_test_libbfio.h \
@@ -422,8 +480,38 @@ regf_test_support_LDADD = \
 	../libregf/libregf.la \
 	@LIBCERROR_LIBADD@
 
+regf_test_tools_export_handle_SOURCES = \
+	../regftools/export_handle.c ../regftools/export_handle.h \
+	../regftools/log_handle.c ../regftools/log_handle.h \
+	regf_test_data.c regf_test_data.h \
+	regf_test_function_hooks.c regf_test_function_hooks.h \
+	regf_test_libcerror.h \
+	regf_test_macros.h \
+	regf_test_memory.c regf_test_memory.h \
+	regf_test_tools_export_handle.c \
+	regf_test_unused.h
+
+regf_test_tools_export_handle_LDADD = \
+	@LIBFDATETIME_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	../libregf/libregf.la \
+	@LIBCERROR_LIBADD@
+
+regf_test_tools_getopt_SOURCES = \
+	../regftools/regftools_getopt.c ../regftools/regftools_getopt.h \
+	regf_test_macros.h \
+	regf_test_tools_getopt.c \
+	regf_test_unused.h
+
+regf_test_tools_getopt_LDADD = \
+	@LIBCNOTIFY_LIBADD@ \
+	../libregf/libregf.la \
+	@LIBCERROR_LIBADD@
+
 regf_test_tools_info_handle_SOURCES = \
 	../regftools/info_handle.c ../regftools/info_handle.h \
+	regf_test_data.c regf_test_data.h \
 	regf_test_libcerror.h \
 	regf_test_macros.h \
 	regf_test_memory.c regf_test_memory.h \
@@ -437,11 +525,95 @@ regf_test_tools_info_handle_LDADD = \
 	../libregf/libregf.la \
 	@LIBCERROR_LIBADD@
 
+regf_test_tools_log_handle_SOURCES = \
+	../regftools/log_handle.c ../regftools/log_handle.h \
+	regf_test_function_hooks.c regf_test_function_hooks.h \
+	regf_test_libcerror.h \
+	regf_test_macros.h \
+	regf_test_memory.c regf_test_memory.h \
+	regf_test_tools_log_handle.c \
+	regf_test_unused.h
+
+regf_test_tools_log_handle_LDADD = \
+	../libregf/libregf.la \
+	@LIBCERROR_LIBADD@
+
+regf_test_tools_mount_file_entry_SOURCES = \
+	../regftools/mount_file_entry.c ../regftools/mount_file_entry.h \
+	../regftools/mount_file_system.c ../regftools/mount_file_system.h \
+	../regftools/mount_path_string.c ../regftools/mount_path_string.h \
+	regf_test_data.c regf_test_data.h \
+	regf_test_functions.c regf_test_functions.h \
+	regf_test_libbfio.h \
+	regf_test_libcerror.h \
+	regf_test_libregf.h \
+	regf_test_macros.h \
+	regf_test_memory.c regf_test_memory.h \
+	regf_test_tools_mount_file_entry.c \
+	regf_test_unused.h
+
+regf_test_tools_mount_file_entry_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libregf/libregf.la \
+	@LIBCERROR_LIBADD@
+
+regf_test_tools_mount_file_system_SOURCES = \
+	../regftools/mount_file_system.c ../regftools/mount_file_system.h \
+	../regftools/mount_path_string.c ../regftools/mount_path_string.h \
+	regf_test_data.c regf_test_data.h \
+	regf_test_functions.c regf_test_functions.h \
+	regf_test_libbfio.h \
+	regf_test_libcerror.h \
+	regf_test_libcpath.h \
+	regf_test_libregf.h \
+	regf_test_macros.h \
+	regf_test_memory.c regf_test_memory.h \
+	regf_test_tools_mount_file_system.c \
+	regf_test_unused.h
+
+regf_test_tools_mount_file_system_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libregf/libregf.la \
+	@LIBCERROR_LIBADD@
+
+regf_test_tools_mount_handle_SOURCES = \
+	../regftools/mount_file_entry.c ../regftools/mount_file_entry.h \
+	../regftools/mount_file_system.c ../regftools/mount_file_system.h \
+	../regftools/mount_handle.c ../regftools/mount_handle.h \
+	../regftools/mount_path_string.c ../regftools/mount_path_string.h \
+	regf_test_data.c regf_test_data.h \
+	regf_test_libcerror.h \
+	regf_test_macros.h \
+	regf_test_memory.c regf_test_memory.h \
+	regf_test_tools_mount_handle.c \
+	regf_test_unused.h
+
+regf_test_tools_mount_handle_LDADD = \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	../libregf/libregf.la \
+	@LIBCERROR_LIBADD@
+
 regf_test_tools_mount_path_string_SOURCES = \
 	../regftools/mount_path_string.c ../regftools/mount_path_string.h \
 	regf_test_libcerror.h \
 	regf_test_libcpath.h \
 	regf_test_macros.h \
+	regf_test_memory.c regf_test_memory.h \
 	regf_test_tools_mount_path_string.c \
 	regf_test_unused.h
 
@@ -464,6 +636,7 @@ regf_test_tools_output_LDADD = \
 
 regf_test_tools_signal_SOURCES = \
 	../regftools/regftools_signal.c ../regftools/regftools_signal.h \
+	regf_test_function_hooks.c regf_test_function_hooks.h \
 	regf_test_libcerror.h \
 	regf_test_macros.h \
 	regf_test_tools_signal.c \
@@ -474,6 +647,9 @@ regf_test_tools_signal_LDADD = \
 	@LIBCERROR_LIBADD@
 
 regf_test_value_SOURCES = \
+	regf_test_data.c regf_test_data.h \
+	regf_test_functions.c regf_test_functions.h \
+	regf_test_libbfio.h \
 	regf_test_libcerror.h \
 	regf_test_libregf.h \
 	regf_test_macros.h \
@@ -482,8 +658,18 @@ regf_test_value_SOURCES = \
 	regf_test_value.c
 
 regf_test_value_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libregf/libregf.la \
-	@LIBCERROR_LIBADD@
+	@LIBCTHREADS_LIBADD@ \
+	@LIBCERROR_LIBADD@ \
+	@PTHREAD_LIBADD@
 
 regf_test_value_item_SOURCES = \
 	regf_test_functions.c regf_test_functions.h \

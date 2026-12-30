@@ -768,7 +768,7 @@ on_error:
 	{
 		libbfio_handle_close(
 		 file_io_handle,
-		 error );
+		 NULL );
 	}
 	return( -1 );
 }
@@ -1055,7 +1055,8 @@ int libregf_internal_file_open_read(
 	if( ( internal_file->file_header->file_type == LIBREGF_FILE_TYPE_REGISTRY )
 	 && ( file_size > 4096 ) )
 	{
-/* TODO print data between header and hive bins list offset ? */
+		/* TODO print data between header and hive bins list offset ?
+		 */
 #if defined( HAVE_DEBUG_OUTPUT )
 		if( libcnotify_verbose != 0 )
 		{
@@ -1187,11 +1188,11 @@ int libregf_internal_file_read_hive_bins(
 		goto on_error;
 	}
 	result = libregf_hive_bins_list_read_file_io_handle(
-		  internal_file->hive_bins_list,
-		  file_io_handle,
-		  internal_file->io_handle->hive_bins_list_offset,
-		  internal_file->file_header->hive_bins_size,
-		  error );
+	          internal_file->hive_bins_list,
+	          file_io_handle,
+	          internal_file->io_handle->hive_bins_list_offset,
+	          internal_file->file_header->hive_bins_size,
+	          error );
 
 	if( result == -1 )
 	{
@@ -1947,7 +1948,7 @@ int libregf_file_get_key_by_utf8_path(
 		          utf8_string,
 		          utf8_string_length,
 		          key,
-			  error );
+		          error );
 
 		if( result == -1 )
 		{
@@ -2088,7 +2089,7 @@ int libregf_file_get_key_by_utf16_path(
 		          utf16_string,
 		          utf16_string_length,
 		          key,
-			  error );
+		          error );
 
 		if( result == -1 )
 		{

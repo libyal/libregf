@@ -594,10 +594,10 @@ PyObject *pyregf_value_get_name(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libregf_value_get_utf8_name(
-		  pyregf_value->value,
-		  utf8_string,
-		  utf8_string_size,
-		  &error );
+	          pyregf_value->value,
+	          utf8_string,
+	          utf8_string_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -624,9 +624,9 @@ PyObject *pyregf_value_get_name(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) utf8_string,
-			 (Py_ssize_t) utf8_string_size - 1,
-			 NULL );
+	                 (char *) utf8_string,
+	                 (Py_ssize_t) utf8_string_size - 1,
+	                 NULL );
 #endif
 	PyMem_Free(
 	 utf8_string );
@@ -816,10 +816,10 @@ PyObject *pyregf_value_get_data(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libregf_value_get_value_data(
-		  pyregf_value->value,
-		  value_data,
-		  value_data_size,
-		  &error );
+	          pyregf_value->value,
+	          value_data,
+	          value_data_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -838,12 +838,12 @@ PyObject *pyregf_value_get_data(
 	}
 #if PY_MAJOR_VERSION >= 3
 	string_object = PyBytes_FromStringAndSize(
-			 (char *) value_data,
-			 (Py_ssize_t) value_data_size );
+	                 (char *) value_data,
+	                 (Py_ssize_t) value_data_size );
 #else
 	string_object = PyString_FromStringAndSize(
-			 (char *) value_data,
-			 (Py_ssize_t) value_data_size );
+	                 (char *) value_data,
+	                 (Py_ssize_t) value_data_size );
 #endif
 	PyMem_Free(
 	 value_data );
@@ -915,9 +915,9 @@ PyObject *pyregf_value_get_data_as_integer(
 			Py_BEGIN_ALLOW_THREADS
 
 			result = libregf_value_get_value_32bit(
-				  pyregf_value->value,
-				  &value_32bit,
-				  &error );
+			          pyregf_value->value,
+			          &value_32bit,
+			          &error );
 
 			Py_END_ALLOW_THREADS
 
@@ -931,9 +931,9 @@ PyObject *pyregf_value_get_data_as_integer(
 			Py_BEGIN_ALLOW_THREADS
 
 			result = libregf_value_get_value_64bit(
-				  pyregf_value->value,
-				  &value_64bit,
-				  &error );
+			          pyregf_value->value,
+			          &value_64bit,
+			          &error );
 
 			Py_END_ALLOW_THREADS
 
@@ -1074,10 +1074,10 @@ PyObject *pyregf_value_get_data_as_string(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libregf_value_get_value_utf8_string(
-		  pyregf_value->value,
-		  value_string,
-		  value_string_size,
-		  &error );
+	          pyregf_value->value,
+	          value_string,
+	          value_string_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -1104,9 +1104,9 @@ PyObject *pyregf_value_get_data_as_string(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) value_string,
-			 (Py_ssize_t) value_string_size - 1,
-			 NULL );
+	                 (char *) value_string,
+	                 (Py_ssize_t) value_string_size - 1,
+	                 NULL );
 #endif
 	PyMem_Free(
 	 value_string );

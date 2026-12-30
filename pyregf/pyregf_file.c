@@ -567,7 +567,8 @@ PyObject *pyregf_file_open(
 
 		Py_DecRef(
 		 utf8_string_object );
-#endif
+#endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 		if( result != 1 )
 		{
 			pyregf_error_raise(
@@ -1501,11 +1502,11 @@ PyObject *pyregf_file_get_key_by_path(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libregf_file_get_key_by_utf8_path(
-	           pyregf_file->file,
-	           (uint8_t *) key_path,
-	           key_path_length,
-	           &key,
-	           &error );
+	          pyregf_file->file,
+	          (uint8_t *) key_path,
+	          key_path_length,
+	          &key,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 

@@ -133,10 +133,10 @@ void regftools_output_version_fprint(
 	{
 		return;
 	}
-        fprintf(
+	fprintf(
 	 stream,
 	 "%s %s\n\n",
-         program,
+	 program,
 	 LIBREGF_VERSION_STRING );
 }
 
@@ -154,10 +154,10 @@ void regftools_output_version_detailed_fprint(
 	{
 		return;
 	}
-        fprintf(
+	fprintf(
 	 stream,
 	 "%s %s (libregf %s",
-         program,
+	 program,
 	 LIBREGF_VERSION_STRING,
 	 LIBREGF_VERSION_STRING );
 
@@ -186,7 +186,7 @@ void regftools_output_version_detailed_fprint(
 	 ", libfwnt %s",
 	 LIBFWNT_VERSION_STRING );
 
-        fprintf(
+	fprintf(
 	 stream,
 	 ")\n\n" );
 }

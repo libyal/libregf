@@ -51,10 +51,10 @@ ssize_t libregf_data_block_stream_read_segment_data(
 	LIBREGF_UNREFERENCED_PARAMETER( read_flags )
 
 	read_count = libbfio_handle_read_buffer(
-		      file_io_handle,
-		      segment_data,
-		      segment_data_size,
-		      error );
+	              file_io_handle,
+	              segment_data,
+	              segment_data_size,
+	              error );
 
 	if( read_count != (ssize_t) segment_data_size )
 	{

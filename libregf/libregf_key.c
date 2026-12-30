@@ -830,7 +830,7 @@ int libregf_key_get_utf16_name(
      libcerror_error_t **error )
 {
 	libregf_internal_key_t *internal_key = NULL;
-	static char *function                = "libregf_value_get_utf16_name";
+	static char *function                = "libregf_key_get_utf16_name";
 	int result                           = 1;
 
 	if( key == NULL )
@@ -1336,7 +1336,7 @@ int libregf_key_get_utf16_class_name(
      libcerror_error_t **error )
 {
 	libregf_internal_key_t *internal_key = NULL;
-	static char *function                = "libregf_value_get_utf16_class_name";
+	static char *function                = "libregf_key_get_utf16_class_name";
 	int result                           = 0;
 
 	if( key == NULL )
@@ -2223,12 +2223,12 @@ int libregf_internal_key_get_value_by_utf8_name(
 			return( -1 );
 		}
 		result = libregf_value_item_compare_name_with_utf8_string(
-			  value_item,
-			  name_hash,
-			  utf8_string,
-			  utf8_string_length,
-			  internal_key->io_handle->ascii_codepage,
-			  error );
+		          value_item,
+		          name_hash,
+		          utf8_string,
+		          utf8_string_length,
+		          internal_key->io_handle->ascii_codepage,
+		          error );
 
 		if( result == -1 )
 		{
@@ -2554,12 +2554,12 @@ int libregf_internal_key_get_value_by_utf16_name(
 			return( -1 );
 		}
 		result = libregf_value_item_compare_name_with_utf16_string(
-			  value_item,
-			  name_hash,
-			  utf16_string,
-			  utf16_string_length,
-			  internal_key->io_handle->ascii_codepage,
-			  error );
+		          value_item,
+		          name_hash,
+		          utf16_string,
+		          utf16_string_length,
+		          internal_key->io_handle->ascii_codepage,
+		          error );
 
 		if( result == -1 )
 		{
@@ -2842,7 +2842,7 @@ int libregf_key_get_sub_key(
 #endif
 	if( libregf_key_item_get_sub_key_descriptor_by_index(
 	     internal_key->key_item,
-             sub_key_index,
+	     sub_key_index,
 	     &sub_key_descriptor,
 	     error ) != 1 )
 	{
@@ -2971,7 +2971,7 @@ int libregf_key_get_sub_key_by_index(
 #endif
 	if( libregf_key_item_get_sub_key_descriptor_by_index(
 	     internal_key->key_item,
-             sub_key_index,
+	     sub_key_index,
 	     &sub_key_descriptor,
 	     error ) != 1 )
 	{
@@ -3313,7 +3313,7 @@ int libregf_key_get_sub_key_by_utf8_path(
 	          utf8_string,
 	          utf8_string_length,
 	          sub_key,
-		  error );
+	          error );
 
 	if( result == -1 )
 	{
@@ -3356,7 +3356,7 @@ int libregf_internal_key_get_sub_key_by_utf16_name(
      libcerror_error_t **error )
 {
 	libregf_key_descriptor_t *sub_key_descriptor = NULL;
-	static char *function                        = "libregf_internal_key_get_value_by_utf16_name";
+	static char *function                        = "libregf_internal_key_get_sub_key_by_utf16_name";
 	libuna_unicode_character_t unicode_character = 0;
 	size_t utf16_string_index                    = 0;
 	uint32_t name_hash                           = 0;
@@ -3635,7 +3635,7 @@ int libregf_key_get_sub_key_by_utf16_path(
 	          utf16_string,
 	          utf16_string_length,
 	          sub_key,
-		  error );
+	          error );
 
 	if( result == -1 )
 	{

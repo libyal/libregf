@@ -48,6 +48,8 @@ int regf_test_tools_output_initialize(
 	libcerror_error_t *error = NULL;
 	int result               = 0;
 
+	/* Test regular cases
+	 */
 	result = regftools_output_initialize(
 	          _IONBF,
 	          &error );
@@ -61,6 +63,24 @@ int regf_test_tools_output_initialize(
 	 "error",
 	 error );
 
+	/* Test error cases
+	 */
+	result = regftools_output_initialize(
+	          -1,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	return( 1 );
 
 on_error:
@@ -68,6 +88,138 @@ on_error:
 	{
 		libcerror_error_free(
 		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the regftools_output_copyright_fprint function
+ * Returns 1 if successful or 0 if not
+ */
+int regf_test_tools_output_copyright_fprint(
+     void )
+{
+	FILE *stream = NULL;
+
+	/* Test error case
+	 */
+	regftools_output_copyright_fprint(
+	 NULL );
+
+	/* Test regular case
+	 */
+	stream = tmpfile();
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "stream",
+	 stream );
+
+	regftools_output_copyright_fprint(
+	 stream );
+
+	fclose(
+	 stream );
+
+	stream = NULL;
+
+	return( 1 );
+
+on_error:
+	if( stream != NULL )
+	{
+		fclose(
+		 stream );
+	}
+	return( 0 );
+}
+
+/* Tests the regftools_output_version_fprint function
+ * Returns 1 if successful or 0 if not
+ */
+int regf_test_tools_output_version_fprint(
+     void )
+{
+	FILE *stream = NULL;
+
+	/* Test error cases
+	 */
+	regftools_output_version_fprint(
+	 NULL,
+	 "test" );
+
+	stream = tmpfile();
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "stream",
+	 stream );
+
+	regftools_output_version_fprint(
+	 stream,
+	 NULL );
+
+	/* Test regular case
+	 */
+	regftools_output_version_fprint(
+	 stream,
+	 "test" );
+
+	fclose(
+	 stream );
+
+	stream = NULL;
+
+	return( 1 );
+
+on_error:
+	if( stream != NULL )
+	{
+		fclose(
+		 stream );
+	}
+	return( 0 );
+}
+
+/* Tests the regftools_output_version_detailed_fprint function
+ * Returns 1 if successful or 0 if not
+ */
+int regf_test_tools_output_version_detailed_fprint(
+     void )
+{
+	FILE *stream = NULL;
+
+	/* Test error cases
+	 */
+	regftools_output_version_detailed_fprint(
+	 NULL,
+	 "test" );
+
+	stream = tmpfile();
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "stream",
+	 stream );
+
+	regftools_output_version_detailed_fprint(
+	 stream,
+	 NULL );
+
+	/* Test regular case
+	 */
+	regftools_output_version_detailed_fprint(
+	 stream,
+	 "test" );
+
+	fclose(
+	 stream );
+
+	stream = NULL;
+
+	return( 1 );
+
+on_error:
+	if( stream != NULL )
+	{
+		fclose(
+		 stream );
 	}
 	return( 0 );
 }
@@ -89,17 +241,22 @@ int main(
 
 	REGF_TEST_RUN(
 	 "regftools_output_initialize",
-	 regf_test_tools_output_initialize )
+	 regf_test_tools_output_initialize );
 
-	/* TODO add tests for regftools_output_copyright_fprint */
+	REGF_TEST_RUN(
+	 "regftools_output_copyright_fprint",
+	 regf_test_tools_output_copyright_fprint );
 
-	/* TODO add tests for regftools_output_version_fprint */
+	REGF_TEST_RUN(
+	 "regftools_output_version_fprint",
+	 regf_test_tools_output_version_fprint );
 
-	/* TODO add tests for regftools_output_version_detailed_fprint */
+	REGF_TEST_RUN(
+	 "regftools_output_version_detailed_fprint",
+	 regf_test_tools_output_version_detailed_fprint );
 
 	return( EXIT_SUCCESS );
 
 on_error:
 	return( EXIT_FAILURE );
 }
-

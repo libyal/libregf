@@ -85,7 +85,12 @@ int libregf_hive_bin_cell_initialize(
 		 "%s: unable to clear hive bin cell.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *hive_bin_cell );
+
+		*hive_bin_cell = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

@@ -94,7 +94,12 @@ int info_handle_initialize(
 		 "%s: unable to clear info handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *info_handle );
+
+		*info_handle = NULL;
+
+		return( -1 );
 	}
 	if( libregf_file_initialize(
 	     &( ( *info_handle )->input_file ),
@@ -682,18 +687,18 @@ int info_handle_filetime_value_fprint(
 		}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libfdatetime_filetime_copy_to_utf16_string(
-			  filetime,
-			  (uint16_t *) date_time_string,
-			  48,
-			  LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME_NANO_SECONDS,
-			  error );
+		          filetime,
+		          (uint16_t *) date_time_string,
+		          48,
+		          LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME_NANO_SECONDS,
+		          error );
 #else
 		result = libfdatetime_filetime_copy_to_utf8_string(
-			  filetime,
-			  (uint8_t *) date_time_string,
-			  48,
-			  LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME_NANO_SECONDS,
-			  error );
+		          filetime,
+		          (uint8_t *) date_time_string,
+		          48,
+		          LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME_NANO_SECONDS,
+		          error );
 #endif
 		if( result != 1 )
 		{
@@ -1533,7 +1538,7 @@ int info_handle_key_value_hierarchy_fprint(
      libcerror_error_t **error )
 {
 	libregf_key_t *root_key = NULL;
-	static char *function   = "info_handle_file_fprint";
+	static char *function   = "info_handle_key_value_hierarchy_fprint";
 	int result              = 0;
 
 	if( info_handle == NULL )
@@ -1716,7 +1721,8 @@ int info_handle_file_fprint(
 	 info_handle->notify_stream,
 	 "\n" );
 
-/* TODO calculate number of keys and values */
+/* TODO calculate number of keys and values
+ */
 
 	is_corrupted = libregf_file_is_corrupted(
 	                info_handle->input_file,

@@ -100,7 +100,12 @@ int libregf_value_item_initialize(
 		 "%s: unable to clear value item.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *value_item );
+
+		*value_item = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -446,7 +451,8 @@ int libregf_value_item_read_value_key(
 
 		goto on_error;
 	}
-/* TODO pass value name hash */
+	/* TODO pass value name hash
+	 */
 	result = libregf_value_key_read_data(
 	          value_item->value_key,
 	          hive_bins_list->io_handle,
@@ -756,7 +762,8 @@ int libregf_value_item_read_value_data(
 
 				goto on_error;
 			}
-/* TODO: Check if number of segments stored in the data block key matches the calculated */
+		/* TODO: Check if number of segments stored in the data block key matches the calculated
+		 */
 		}
 		if( libregf_data_block_key_free(
 		     &data_block_key,
@@ -868,11 +875,11 @@ int libregf_value_item_read_value_data(
 				/* Check if the calculated string is sane
 				 */
 				result = libuna_utf16_string_size_from_utf16_stream(
-					  &( hive_bin_cell->data[ data_offset ] ),
-					  calculated_value_data_size,
-					  LIBUNA_ENDIAN_LITTLE | LIBUNA_UTF16_STREAM_ALLOW_UNPAIRED_SURROGATE,
-					  &utf16_string_size,
-					  NULL );
+				          &( hive_bin_cell->data[ data_offset ] ),
+				          calculated_value_data_size,
+				          LIBUNA_ENDIAN_LITTLE | LIBUNA_UTF16_STREAM_ALLOW_UNPAIRED_SURROGATE,
+				          &utf16_string_size,
+				          NULL );
 
 				if( result != 1 )
 				{
@@ -897,7 +904,8 @@ int libregf_value_item_read_value_data(
 				value_data_size = calculated_value_data_size;
 			}
 		}
-/* TODO what about a maximum of 1 MiB ? */
+/* TODO what about a maximum of 1 MiB ?
+ */
 
 		value_item->data_type = LIBREGF_VALUE_ITEM_DATA_TYPE_BUFFER;
 
@@ -1229,7 +1237,8 @@ int libregf_value_item_read_data_block_list(
 #endif
 				value_item->item_flags |= LIBREGF_ITEM_FLAG_IS_CORRUPTED;
 
-/* TODO return partial stream or 0-byte the missing data ? */
+				/* TODO return partial stream or 0-byte the missing data ?
+				 */
 				libfdata_stream_free(
 				 &( value_item->data_stream ),
 				 NULL );
@@ -2722,7 +2731,7 @@ int libregf_value_item_get_value_binary_data_size(
      libcerror_error_t **error )
 {
 	static char *function = "libregf_value_item_get_value_binary_data_size";
-	uint32_t value_type    = 0;
+	uint32_t value_type   = 0;
 
 	if( value_item == NULL )
 	{
@@ -2852,7 +2861,8 @@ int libregf_value_item_get_value_binary_data(
 
 		return( -1 );
 	}
-/* TODO optimize to read directly from block or stream */
+	/* TODO optimize to read directly from block or stream
+	 */
 	if( libregf_value_item_get_data(
 	     value_item,
 	     file_io_handle,

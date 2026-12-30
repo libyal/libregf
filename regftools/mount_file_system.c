@@ -459,7 +459,7 @@ int mount_file_system_get_key_by_path(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve key ",
+		 "%s: unable to retrieve key.",
 		 function );
 
 		goto on_error;
@@ -892,14 +892,14 @@ int mount_file_system_get_value_by_filename(
 	{
 #if defined( WINAPI )
 		result = system_string_compare_no_case(
-			  filename,
-			  _SYSTEM_STRING( "(default)" ),
-			  9 );
+		          filename,
+		          _SYSTEM_STRING( "(default)" ),
+		          9 );
 #else
 		result = system_string_compare(
-			  filename,
-			  _SYSTEM_STRING( "(default)" ),
-			  9 );
+		          filename,
+		          _SYSTEM_STRING( "(default)" ),
+		          9 );
 #endif
 		is_default_value = (uint8_t) ( result == 0 );
 	}

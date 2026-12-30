@@ -35,8 +35,8 @@
 #include "libregf_libcerror.h"
 #include "libregf_libcnotify.h"
 #include "libregf_libuna.h"
-#include "libregf_value_key.h"
 #include "libregf_unused.h"
+#include "libregf_value_key.h"
 
 #include "regf_cell_values.h"
 
@@ -98,7 +98,12 @@ int libregf_value_key_initialize(
 		 "%s: unable to clear value key.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *value_key );
+
+		*value_key = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -532,7 +537,8 @@ int libregf_value_key_read_data(
 	{
 		value_key->data_in_key = 1;
 	}
-/* TODO should this bitmask be 0x5fffffffUL ? */
+	/* TODO should this bitmask be 0x5fffffffUL ?
+	 */
 	value_key->data_size &= 0x7fffffffUL;
 
 	if( value_key->data_in_key == 0 )
@@ -541,7 +547,8 @@ int libregf_value_key_read_data(
 	}
 	else
 	{
-/* TODO mark value as corrupted and handle issue */
+		/* TODO mark value as corrupted and handle issue
+		 */
 		if( value_key->data_size > 4 )
 		{
 			libcerror_error_set(
@@ -619,7 +626,8 @@ int libregf_value_key_read_data(
 
 	if( value_key->name_size > 0 )
 	{
-/* TODO mark value as corrupted and handle issue */
+		/* TODO mark value as corrupted and handle issue
+		 */
 		if( value_key->name_size > ( data_size - data_offset ) )
 		{
 			libcerror_error_set(
@@ -666,22 +674,22 @@ int libregf_value_key_read_data(
 			if( ( value_key->flags & LIBREGF_VALUE_KEY_FLAG_NAME_IS_ASCII ) != 0 )
 			{
 				result = libuna_unicode_character_copy_from_byte_stream(
-					  &unicode_character,
-					  value_key->name,
-					  (size_t) value_key->name_size,
-					  &name_index,
-					  io_handle->ascii_codepage,
-					  error );
+				          &unicode_character,
+				          value_key->name,
+				          (size_t) value_key->name_size,
+				          &name_index,
+				          io_handle->ascii_codepage,
+				          error );
 			}
 			else
 			{
 				result = libuna_unicode_character_copy_from_utf16_stream(
-					  &unicode_character,
-					  value_key->name,
-					  (size_t) value_key->name_size,
-					  &name_index,
-					  LIBUNA_ENDIAN_LITTLE | LIBUNA_UTF16_STREAM_ALLOW_UNPAIRED_SURROGATE,
-					  error );
+				          &unicode_character,
+				          value_key->name,
+				          (size_t) value_key->name_size,
+				          &name_index,
+				          LIBUNA_ENDIAN_LITTLE | LIBUNA_UTF16_STREAM_ALLOW_UNPAIRED_SURROGATE,
+				          error );
 			}
 			if( result != 1 )
 			{
@@ -982,20 +990,20 @@ int libregf_value_key_get_utf8_name_size(
 		if( ( value_key->flags & LIBREGF_VALUE_KEY_FLAG_NAME_IS_ASCII ) != 0 )
 		{
 			result = libuna_utf8_string_size_from_byte_stream(
-				  value_key->name,
-				  (size_t) value_key->name_size,
-				  ascii_codepage,
-				  utf8_name_size,
-				  error );
+			          value_key->name,
+			          (size_t) value_key->name_size,
+			          ascii_codepage,
+			          utf8_name_size,
+			          error );
 		}
 		else
 		{
 			result = libuna_utf8_string_size_from_utf16_stream(
-				  value_key->name,
-				  (size_t) value_key->name_size,
-				  LIBUNA_ENDIAN_LITTLE | LIBUNA_UTF16_STREAM_ALLOW_UNPAIRED_SURROGATE,
-				  utf8_name_size,
-				  error );
+			          value_key->name,
+			          (size_t) value_key->name_size,
+			          LIBUNA_ENDIAN_LITTLE | LIBUNA_UTF16_STREAM_ALLOW_UNPAIRED_SURROGATE,
+			          utf8_name_size,
+			          error );
 		}
 		if( result != 1 )
 		{
@@ -1053,22 +1061,22 @@ int libregf_value_key_get_utf8_name(
 	if( ( value_key->flags & LIBREGF_VALUE_KEY_FLAG_NAME_IS_ASCII ) != 0 )
 	{
 		result = libuna_utf8_string_copy_from_byte_stream(
-			  utf8_name,
-			  utf8_name_size,
-			  value_key->name,
-			  (size_t) value_key->name_size,
-			  ascii_codepage,
-			  error );
+		          utf8_name,
+		          utf8_name_size,
+		          value_key->name,
+		          (size_t) value_key->name_size,
+		          ascii_codepage,
+		          error );
 	}
 	else
 	{
 		result = libuna_utf8_string_copy_from_utf16_stream(
-			  utf8_name,
-			  utf8_name_size,
-			  value_key->name,
-			  (size_t) value_key->name_size,
-			  LIBUNA_ENDIAN_LITTLE | LIBUNA_UTF16_STREAM_ALLOW_UNPAIRED_SURROGATE,
-			  error );
+		          utf8_name,
+		          utf8_name_size,
+		          value_key->name,
+		          (size_t) value_key->name_size,
+		          LIBUNA_ENDIAN_LITTLE | LIBUNA_UTF16_STREAM_ALLOW_UNPAIRED_SURROGATE,
+		          error );
 	}
 	if( result != 1 )
 	{
@@ -1129,20 +1137,20 @@ int libregf_value_key_get_utf16_name_size(
 		if( ( value_key->flags & LIBREGF_VALUE_KEY_FLAG_NAME_IS_ASCII ) != 0 )
 		{
 			result = libuna_utf16_string_size_from_byte_stream(
-				  value_key->name,
-				  (size_t) value_key->name_size,
-				  ascii_codepage,
-				  utf16_name_size,
-				  error );
+			          value_key->name,
+			          (size_t) value_key->name_size,
+			          ascii_codepage,
+			          utf16_name_size,
+			          error );
 		}
 		else
 		{
 			result = libuna_utf16_string_size_from_utf16_stream(
-				  value_key->name,
-				  (size_t) value_key->name_size,
-				  LIBUNA_ENDIAN_LITTLE | LIBUNA_UTF16_STREAM_ALLOW_UNPAIRED_SURROGATE,
-				  utf16_name_size,
-				  error );
+			          value_key->name,
+			          (size_t) value_key->name_size,
+			          LIBUNA_ENDIAN_LITTLE | LIBUNA_UTF16_STREAM_ALLOW_UNPAIRED_SURROGATE,
+			          utf16_name_size,
+			          error );
 		}
 		if( result != 1 )
 		{
@@ -1200,22 +1208,22 @@ int libregf_value_key_get_utf16_name(
 	if( ( value_key->flags & LIBREGF_VALUE_KEY_FLAG_NAME_IS_ASCII ) != 0 )
 	{
 		result = libuna_utf16_string_copy_from_byte_stream(
-			  utf16_name,
-			  utf16_name_size,
-			  value_key->name,
-			  (size_t) value_key->name_size,
-			  ascii_codepage,
-			  error );
+		          utf16_name,
+		          utf16_name_size,
+		          value_key->name,
+		          (size_t) value_key->name_size,
+		          ascii_codepage,
+		          error );
 	}
 	else
 	{
 		result = libuna_utf16_string_copy_from_utf16_stream(
-			  utf16_name,
-			  utf16_name_size,
-			  value_key->name,
-			  (size_t) value_key->name_size,
-			  LIBUNA_ENDIAN_LITTLE | LIBUNA_UTF16_STREAM_ALLOW_UNPAIRED_SURROGATE,
-			  error );
+		          utf16_name,
+		          utf16_name_size,
+		          value_key->name,
+		          (size_t) value_key->name_size,
+		          LIBUNA_ENDIAN_LITTLE | LIBUNA_UTF16_STREAM_ALLOW_UNPAIRED_SURROGATE,
+		          error );
 	}
 	if( result != 1 )
 	{
@@ -1333,22 +1341,22 @@ int libregf_value_key_compare_name_with_utf8_string(
 			if( ( value_key->flags & LIBREGF_VALUE_KEY_FLAG_NAME_IS_ASCII ) != 0 )
 			{
 				result = libuna_unicode_character_copy_from_byte_stream(
-					  &name_character,
-					  value_key->name,
-					  (size_t) value_key->name_size,
-					  &name_index,
-					  ascii_codepage,
-					  error );
+				          &name_character,
+				          value_key->name,
+				          (size_t) value_key->name_size,
+				          &name_index,
+				          ascii_codepage,
+				          error );
 			}
 			else
 			{
 				result = libuna_unicode_character_copy_from_utf16_stream(
-					  &name_character,
-					  value_key->name,
-					  (size_t) value_key->name_size,
-					  &name_index,
-					  LIBUNA_ENDIAN_LITTLE | LIBUNA_UTF16_STREAM_ALLOW_UNPAIRED_SURROGATE,
-					  error );
+				          &name_character,
+				          value_key->name,
+				          (size_t) value_key->name_size,
+				          &name_index,
+				          LIBUNA_ENDIAN_LITTLE | LIBUNA_UTF16_STREAM_ALLOW_UNPAIRED_SURROGATE,
+				          error );
 			}
 			if( result != 1 )
 			{

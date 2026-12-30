@@ -84,7 +84,12 @@ int libregf_key_descriptor_initialize(
 		 "%s: unable to clear key descriptor.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *key_descriptor );
+
+		*key_descriptor = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

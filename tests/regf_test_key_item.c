@@ -35,6 +35,7 @@
 #include "regf_test_memory.h"
 #include "regf_test_unused.h"
 
+#include "../libregf/libregf_definitions.h"
 #include "../libregf/libregf_hive_bins_list.h"
 #include "../libregf/libregf_io_handle.h"
 #include "../libregf/libregf_key_item.h"
@@ -857,11 +858,13 @@ int regf_test_key_item_read(
 
 	/* Test regular cases
 	 */
-/* TODO implement */
+/* TODO implement
+ */
 
 	/* Test error cases
 	 */
-/* TODO implement */
+/* TODO implement
+ */
 
 	result = libregf_key_item_read(
 	          NULL,
@@ -1411,11 +1414,13 @@ int regf_test_key_item_read_class_name(
 
 	/* Test regular cases
 	 */
-/* TODO implement */
+/* TODO implement
+ */
 
 	/* Test error cases
 	 */
-/* TODO implement */
+/* TODO implement
+ */
 
 	result = libregf_key_item_read_class_name(
 	          NULL,
@@ -1461,7 +1466,7 @@ int regf_test_key_item_read_class_name(
 	libcerror_error_free(
 	 &error );
 
-#ifdef TODO
+#if defined( TODO )
 	result = libregf_key_item_read_class_name(
 	          key_item,
 	          NULL,
@@ -1481,7 +1486,7 @@ int regf_test_key_item_read_class_name(
 
 	libcerror_error_free(
 	 &error );
-#endif
+#endif /* defined( TODO ) */
 
 	/* Clean up
 	 */
@@ -1943,7 +1948,7 @@ int regf_test_key_item_get_number_of_values(
 
 	/* Test regular cases
 	 */
-#ifdef TODO
+#if defined( TODO )
 	result = libregf_key_item_get_number_of_values(
 	          key_item,
 	          &number_of_values,
@@ -2006,6 +2011,546 @@ on_error:
 	return( 0 );
 }
 
+/* Tests additional error cases on libregf_key_item internal functions
+ * Returns 1 if successful or 0 if not
+ */
+int regf_test_key_item_extra_errors(
+     void )
+{
+	uint8_t byte_buffer[ 64 ];
+	uint16_t utf16_buffer[ 64 ];
+
+	libcerror_error_t *error                     = NULL;
+	libregf_key_descriptor_t *sub_key_descriptor = NULL;
+	libregf_key_item_t *key_item                 = NULL;
+	libregf_named_key_t *named_key               = NULL;
+	size_t size                                  = 0;
+	uint64_t filetime                            = 0;
+	int count                                    = 0;
+	int result                                   = 0;
+
+	result = libregf_key_item_initialize(
+	          &key_item,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test libregf_key_item_read error cases
+	 */
+	result = libregf_key_item_read(
+	          NULL,
+	          NULL,
+	          NULL,
+	          0x20,
+	          0,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libregf_key_item_read_named_key error cases
+	 */
+	result = libregf_key_item_read_named_key(
+	          NULL,
+	          NULL,
+	          NULL,
+	          0x20,
+	          0,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_named_key_initialize(
+	          &named_key,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libregf_key_item_read_named_key(
+	          named_key,
+	          NULL,
+	          NULL,
+	          0x20,
+	          0,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_named_key_free(
+	          &named_key,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test libregf_key_item_read_values_list error cases
+	 */
+	result = libregf_key_item_read_values_list(
+	          NULL,
+	          NULL,
+	          NULL,
+	          1,
+	          0x20,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_key_item_read_values_list(
+	          key_item,
+	          NULL,
+	          NULL,
+	          1,
+	          0x20,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libregf_key_item_read_sub_keys_list error cases
+	 */
+	result = libregf_key_item_read_sub_keys_list(
+	          NULL,
+	          NULL,
+	          NULL,
+	          0x20,
+	          0,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_key_item_read_sub_keys_list(
+	          key_item->sub_key_descriptors,
+	          NULL,
+	          NULL,
+	          0x20,
+	          0,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_key_item_read_sub_keys_list(
+	          key_item->sub_key_descriptors,
+	          NULL,
+	          NULL,
+	          0x20,
+	          LIBREGF_MAXIMUM_SUB_KEY_RECURSION_DEPTH + 1,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test getters with NULL key_item and missing named_key
+	 */
+	result = libregf_key_item_is_corrupted(
+	          NULL,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_key_item_get_name_size(
+	          NULL,
+	          &size,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_key_item_get_name_size(
+	          key_item,
+	          &size,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_key_item_get_name(
+	          NULL,
+	          byte_buffer,
+	          64,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_key_item_get_name(
+	          key_item,
+	          byte_buffer,
+	          64,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_key_item_get_utf8_name_size(
+	          NULL,
+	          &size,
+	          LIBREGF_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_key_item_get_utf8_name(
+	          NULL,
+	          byte_buffer,
+	          64,
+	          LIBREGF_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_key_item_get_utf16_name_size(
+	          NULL,
+	          &size,
+	          LIBREGF_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_key_item_get_utf16_name(
+	          NULL,
+	          utf16_buffer,
+	          64,
+	          LIBREGF_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_key_item_get_class_name_size(
+	          NULL,
+	          &size,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_key_item_get_class_name(
+	          NULL,
+	          byte_buffer,
+	          64,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_key_item_get_utf8_class_name_size(
+	          NULL,
+	          &size,
+	          LIBREGF_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_key_item_get_utf8_class_name(
+	          NULL,
+	          byte_buffer,
+	          64,
+	          LIBREGF_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_key_item_get_utf16_class_name_size(
+	          NULL,
+	          &size,
+	          LIBREGF_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_key_item_get_utf16_class_name(
+	          NULL,
+	          utf16_buffer,
+	          64,
+	          LIBREGF_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_key_item_get_last_written_time(
+	          NULL,
+	          &filetime,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_key_item_get_last_written_time(
+	          key_item,
+	          &filetime,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_key_item_get_security_descriptor_size(
+	          NULL,
+	          &size,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_key_item_get_security_descriptor(
+	          NULL,
+	          byte_buffer,
+	          64,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_key_item_get_number_of_sub_key_descriptors(
+	          NULL,
+	          &count,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_key_item_get_sub_key_descriptor_by_index(
+	          NULL,
+	          0,
+	          &sub_key_descriptor,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_key_item_get_sub_key_descriptor_by_utf8_name(
+	          NULL,
+	          NULL,
+	          NULL,
+	          0,
+	          byte_buffer,
+	          4,
+	          &sub_key_descriptor,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_key_item_get_sub_key_descriptor_by_utf16_name(
+	          NULL,
+	          NULL,
+	          NULL,
+	          0,
+	          utf16_buffer,
+	          4,
+	          &sub_key_descriptor,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_key_item_free(
+	          &key_item,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( named_key != NULL )
+	{
+		libregf_named_key_free(
+		 &named_key,
+		 NULL );
+	}
+	if( key_item != NULL )
+	{
+		libregf_key_item_free(
+		 &key_item,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBREGF_DLL_IMPORT ) */
 
 /* The main program
@@ -2049,7 +2594,8 @@ int main(
 	 "libregf_key_item_read_named_key",
 	 regf_test_key_item_read_named_key );
 
-	/* TODO: add tests for libregf_key_item_read_class_name_data */
+	/* TODO: add tests for libregf_key_item_read_class_name_data
+	 */
 
 	REGF_TEST_RUN(
 	 "libregf_key_item_read_class_name",
@@ -2059,13 +2605,17 @@ int main(
 	 "libregf_key_item_read_security_key",
 	 regf_test_key_item_read_security_key );
 
-	/* TODO: add tests for libregf_key_item_read_values_list */
+	/* TODO: add tests for libregf_key_item_read_values_list
+	 */
 
-	/* TODO: add tests for libregf_key_item_read_node_data */
+	/* TODO: add tests for libregf_key_item_read_node_data
+	 */
 
-	/* TODO: add tests for libregf_key_item_read_sub_keys_list */
+	/* TODO: add tests for libregf_key_item_read_sub_keys_list
+	 */
 
-	/* TODO: add tests for libregf_key_item_read_sub_nodes */
+	/* TODO: add tests for libregf_key_item_read_sub_nodes
+	 */
 
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
 
@@ -2095,19 +2645,30 @@ int main(
 	 regf_test_key_item_get_number_of_values,
 	 key_item );
 
-	/* TODO add tests for libregf_key_item_get_name_size */
+	REGF_TEST_RUN(
+	 "libregf_key_item_extra_errors",
+	 regf_test_key_item_extra_errors );
 
-	/* TODO add tests for libregf_key_item_get_name */
+	/* TODO add tests for libregf_key_item_get_name_size
+	 */
 
-	/* TODO add tests for libregf_key_item_get_utf8_name_size */
+	/* TODO add tests for libregf_key_item_get_name
+	 */
 
-	/* TODO add tests for libregf_key_item_get_utf8_name */
+	/* TODO add tests for libregf_key_item_get_utf8_name_size
+	 */
 
-	/* TODO add tests for libregf_key_item_get_utf16_name_size */
+	/* TODO add tests for libregf_key_item_get_utf8_name
+	 */
 
-	/* TODO add tests for libregf_key_item_get_utf16_name */
+	/* TODO add tests for libregf_key_item_get_utf16_name_size
+	 */
 
-	/* TODO add tests for libregf_key_item_get_last_written_time */
+	/* TODO add tests for libregf_key_item_get_utf16_name
+	 */
+
+	/* TODO add tests for libregf_key_item_get_last_written_time
+	 */
 
 	/* Clean up
 	 */

@@ -24,8 +24,8 @@
 #include <memory.h>
 #include <types.h>
 
-#include "libregf_key_descriptor.h"
 #include "libregf_io_handle.h"
+#include "libregf_key_descriptor.h"
 #include "libregf_libcdata.h"
 #include "libregf_libcerror.h"
 #include "libregf_libcnotify.h"

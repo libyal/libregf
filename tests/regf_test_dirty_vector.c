@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -272,6 +273,498 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libregf_dirty_vector_read_data function
+ * Returns 1 if successful or 0 if not
+ */
+int regf_test_dirty_vector_read_data(
+     void )
+{
+	uint8_t dirty_vector_data[ 512 ];
+
+	libcerror_error_t *error             = NULL;
+	libregf_dirty_vector_t *dirty_vector = NULL;
+	void *memset_result                  = NULL;
+	int result                           = 0;
+
+	/* Initialize test
+	 */
+	memset_result = memory_set(
+	                 dirty_vector_data,
+	                 0,
+	                 512 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	dirty_vector_data[ 0 ] = 'D';
+	dirty_vector_data[ 1 ] = 'I';
+	dirty_vector_data[ 2 ] = 'R';
+	dirty_vector_data[ 3 ] = 'T';
+
+	result = libregf_dirty_vector_initialize(
+	          &dirty_vector,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "dirty_vector",
+	 dirty_vector );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular case
+	 */
+	result = libregf_dirty_vector_read_data(
+	          dirty_vector,
+	          dirty_vector_data,
+	          512,
+	          1,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libregf_dirty_vector_read_data(
+	          NULL,
+	          dirty_vector_data,
+	          512,
+	          1,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_dirty_vector_read_data(
+	          dirty_vector,
+	          NULL,
+	          512,
+	          1,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_dirty_vector_read_data(
+	          dirty_vector,
+	          dirty_vector_data,
+	          3,
+	          1,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_dirty_vector_read_data(
+	          dirty_vector,
+	          dirty_vector_data,
+	          (size_t) SSIZE_MAX + 1,
+	          1,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_dirty_vector_read_data(
+	          dirty_vector,
+	          dirty_vector_data,
+	          512,
+	          513,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test error case where signature is invalid
+	 */
+	dirty_vector_data[ 0 ] = 0xff;
+
+	result = libregf_dirty_vector_read_data(
+	          dirty_vector,
+	          dirty_vector_data,
+	          512,
+	          1,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libregf_dirty_vector_free(
+	          &dirty_vector,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "dirty_vector",
+	 dirty_vector );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( dirty_vector != NULL )
+	{
+		libregf_dirty_vector_free(
+		 &dirty_vector,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libregf_dirty_vector_read_file_io_handle function
+ * Returns 1 if successful or 0 if not
+ */
+int regf_test_dirty_vector_read_file_io_handle(
+     void )
+{
+	uint8_t dirty_vector_data[ 1024 ];
+
+	libbfio_handle_t *file_io_handle     = NULL;
+	libcerror_error_t *error             = NULL;
+	libregf_dirty_vector_t *dirty_vector = NULL;
+	void *memset_result                  = NULL;
+	int result                           = 0;
+
+	/* Initialize test
+	 */
+	memset_result = memory_set(
+	                 dirty_vector_data,
+	                 0,
+	                 1024 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	dirty_vector_data[ 512 ] = 'D';
+	dirty_vector_data[ 513 ] = 'I';
+	dirty_vector_data[ 514 ] = 'R';
+	dirty_vector_data[ 515 ] = 'T';
+
+	result = libregf_dirty_vector_initialize(
+	          &dirty_vector,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "dirty_vector",
+	 dirty_vector );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = regf_test_open_file_io_handle(
+	          &file_io_handle,
+	          dirty_vector_data,
+	          1024,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases (aligned and unaligned hive_bins_size)
+	 */
+	result = libregf_dirty_vector_read_file_io_handle(
+	          dirty_vector,
+	          file_io_handle,
+	          512,
+	          4096,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libregf_dirty_vector_read_file_io_handle(
+	          dirty_vector,
+	          file_io_handle,
+	          512,
+	          4100,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libregf_dirty_vector_read_file_io_handle(
+	          NULL,
+	          file_io_handle,
+	          512,
+	          4096,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_dirty_vector_read_file_io_handle(
+	          dirty_vector,
+	          NULL,
+	          512,
+	          4096,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_dirty_vector_read_file_io_handle(
+	          dirty_vector,
+	          file_io_handle,
+	          -1,
+	          4096,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test invalid signature in file_io_handle
+	 */
+	dirty_vector_data[ 512 ] = 'X';
+
+	result = libregf_dirty_vector_read_file_io_handle(
+	          dirty_vector,
+	          file_io_handle,
+	          512,
+	          4096,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	dirty_vector_data[ 512 ] = 'D';
+
+#if defined( HAVE_REGF_TEST_MEMORY )
+
+	/* Test libregf_dirty_vector_read_file_io_handle with malloc failing
+	 */
+	regf_test_malloc_attempts_before_fail = 0;
+
+	result = libregf_dirty_vector_read_file_io_handle(
+	          dirty_vector,
+	          file_io_handle,
+	          512,
+	          4096,
+	          &error );
+
+	if( regf_test_malloc_attempts_before_fail != -1 )
+	{
+		regf_test_malloc_attempts_before_fail = -1;
+	}
+	else
+	{
+		REGF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		REGF_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_REGF_TEST_MEMORY ) */
+
+	/* Clean up
+	 */
+	result = regf_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libregf_dirty_vector_free(
+	          &dirty_vector,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "dirty_vector",
+	 dirty_vector );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
+	if( dirty_vector != NULL )
+	{
+		libregf_dirty_vector_free(
+		 &dirty_vector,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBREGF_DLL_IMPORT ) */
 
 /* The main program
@@ -299,9 +792,13 @@ int main(
 	 "libregf_dirty_vector_free",
 	 regf_test_dirty_vector_free );
 
-	/* TODO: add tests for libregf_dirty_vector_read_data */
+	REGF_TEST_RUN(
+	 "libregf_dirty_vector_read_data",
+	 regf_test_dirty_vector_read_data );
 
-	/* TODO: add tests for libregf_dirty_vector_read_file_io_handle */
+	REGF_TEST_RUN(
+	 "libregf_dirty_vector_read_file_io_handle",
+	 regf_test_dirty_vector_read_file_io_handle );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBREGF_DLL_IMPORT ) */
 
@@ -312,6 +809,5 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBREGF_DLL_IMPORT ) */
+#endif
 }
-

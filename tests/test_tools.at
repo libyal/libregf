@@ -242,7 +242,112 @@ SETUP_HELPER_FUNCTIONS
 
 RUN_TEST_BINARIES(
   [SKIP_TOOLS_TESTS],
-  [tools_info_handle tools_mount_path_string tools_output tools_signal])
+  [tools_export_handle tools_getopt tools_info_handle tools_log_handle tools_mount_file_entry tools_mount_file_system tools_mount_handle tools_mount_path_string tools_output tools_signal])
+
+AT_SETUP([regfinfo -h])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}"])
+AT_CHECK([ath_fn_run_regftools_binary regfinfo -h], [0], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([regfinfo -V])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}"])
+AT_CHECK([ath_fn_run_regftools_binary regfinfo -V], [0], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([regfinfo without input])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}"])
+AT_CHECK([ath_fn_run_regftools_binary regfinfo], [1], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([regfinfo invalid option])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}"])
+AT_CHECK([ath_fn_run_regftools_binary regfinfo -Z], [1], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([regfinfo invalid codepage])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}"])
+AT_CHECK([ath_fn_run_regftools_binary regfinfo -c invalid-cp nonexistent.dat], [1], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([regfinfo with options and nonexistent input])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}"])
+AT_CHECK([ath_fn_run_regftools_binary regfinfo -c windows-1252 -H -v nonexistent.dat], [1], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([regfinfo with invalid bodyfile path])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}"])
+AT_CHECK([ath_fn_run_regftools_binary regfinfo -B /nonexistent_dir_xyz/body.txt nonexistent.dat], [1], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([regfexport -h])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}"])
+AT_CHECK([ath_fn_run_regftools_binary regfexport -h], [0], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([regfexport -V])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}"])
+AT_CHECK([ath_fn_run_regftools_binary regfexport -V], [0], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([regfexport without input])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}"])
+AT_CHECK([ath_fn_run_regftools_binary regfexport], [1], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([regfexport invalid option])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}"])
+AT_CHECK([ath_fn_run_regftools_binary regfexport -Z], [1], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([regfexport invalid codepage])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}"])
+AT_CHECK([ath_fn_run_regftools_binary regfexport -c invalid-cp nonexistent.dat], [1], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([regfexport with options and nonexistent input])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}"])
+AT_CHECK([ath_fn_run_regftools_binary regfexport -c windows-1252 -K Software -l regfexport_cli_test.log -v nonexistent.dat], [1], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([regfexport with invalid log path])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}"])
+AT_CHECK([ath_fn_run_regftools_binary regfexport -l /nonexistent_dir_xyz/export.log nonexistent.dat], [1], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([regfmount -h])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}"])
+AT_CHECK([ath_fn_run_regftools_binary regfmount -h], [0], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([regfmount -V])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}"])
+AT_CHECK([ath_fn_run_regftools_binary regfmount -V], [0], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([regfmount without input])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}"])
+AT_CHECK([ath_fn_run_regftools_binary regfmount], [1], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([regfmount without mount point])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}"])
+AT_CHECK([ath_fn_run_regftools_binary regfmount nonexistent.dat], [1], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([regfmount invalid option])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}"])
+AT_CHECK([ath_fn_run_regftools_binary regfmount -Z], [1], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([regfmount invalid codepage])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}"])
+AT_CHECK([ath_fn_run_regftools_binary regfmount -c invalid-cp nonexistent.dat /tmp/regf_nonexistent_mnt], [1], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([regfmount with options and nonexistent input])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}"])
+AT_CHECK([ath_fn_run_regftools_binary regfmount -c windows-1252 -v nonexistent.dat /tmp/regf_nonexistent_mnt], [1], [ignore], [ignore])
+AT_CLEANUP
 
 RUN_TEST_REGFTOOL_AND_COMPARE_STDOUT(
   [regfinfo],

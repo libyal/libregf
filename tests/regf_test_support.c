@@ -30,6 +30,7 @@
 #include <stdlib.h>
 #endif
 
+#include "regf_test_data.h"
 #include "regf_test_functions.h"
 #include "regf_test_getopt.h"
 #include "regf_test_libbfio.h"
@@ -278,6 +279,22 @@ int regf_test_check_file_signature(
 	libcerror_error_free(
 	 &error );
 
+	result = libregf_check_file_signature(
+	          "nonexistent_regf_test_file.dat",
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	if( source != NULL )
 	{
 #if defined( HAVE_REGF_TEST_MEMORY )
@@ -388,6 +405,22 @@ int regf_test_check_file_signature_wide(
 
 	result = libregf_check_file_signature_wide(
 	          L"",
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_check_file_signature_wide(
+	          L"nonexistent_regf_test_file.dat",
 	          &error );
 
 	REGF_TEST_ASSERT_EQUAL_INT(
@@ -725,8 +758,11 @@ int main(
      char * const argv[] )
 #endif
 {
-	system_character_t *source = NULL;
-	system_integer_t option    = 0;
+	uint8_t *synthetic_data          = NULL;
+	system_character_t *source       = NULL;
+	system_integer_t option          = 0;
+	size_t synthetic_data_size       = 0;
+	int created_synthetic            = 0;
 
 	while( ( option = regf_test_getopt(
 	                   argc,
@@ -748,6 +784,29 @@ int main(
 	if( optind < argc )
 	{
 		source = argv[ optind ];
+	}
+	if( source == NULL )
+	{
+		synthetic_data = regf_test_data_generate_hive(
+		                  &synthetic_data_size );
+
+		REGF_TEST_ASSERT_IS_NOT_NULL(
+		 "synthetic_data",
+		 synthetic_data );
+
+		if( regf_test_data_write_file(
+		     "regf_test_support_synthetic.dat",
+		     synthetic_data,
+		     synthetic_data_size ) != 1 )
+		{
+			goto on_error;
+		}
+		memory_free(
+		 synthetic_data );
+
+		synthetic_data    = NULL;
+		source            = _SYSTEM_STRING( "regf_test_support_synthetic.dat" );
+		created_synthetic = 1;
 	}
 	REGF_TEST_RUN(
 	 "libregf_get_version",
@@ -788,9 +847,24 @@ int main(
 
 #endif /* !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 ) */
 
+	if( created_synthetic != 0 )
+	{
+		remove(
+		 "regf_test_support_synthetic.dat" );
+	}
 	return( EXIT_SUCCESS );
 
 on_error:
+	if( synthetic_data != NULL )
+	{
+		memory_free(
+		 synthetic_data );
+	}
+	if( created_synthetic != 0 )
+	{
+		remove(
+		 "regf_test_support_synthetic.dat" );
+	}
 	return( EXIT_FAILURE );
 }
 

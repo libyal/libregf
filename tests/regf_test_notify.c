@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #endif
 
+#include "regf_test_function_hooks.h"
 #include "regf_test_libcerror.h"
 #include "regf_test_libregf.h"
 #include "regf_test_macros.h"
@@ -70,9 +71,60 @@ int regf_test_notify_set_stream(
 	 "error",
 	 error );
 
+#if defined( REGF_TEST_FUNCTION_HOOKS )
 	/* Test error cases
 	 */
-/* TODO test libcnotify_stream_set failure */
+	result = libregf_notify_stream_open(
+	          "notify_stream.log",
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	regf_test_fclose_attempts_before_fail = 0;
+
+	result = libregf_notify_set_stream(
+	          NULL,
+	          &error );
+
+	if( regf_test_fclose_attempts_before_fail != -1 )
+	{
+		regf_test_fclose_attempts_before_fail = -1;
+	}
+	else
+	{
+		REGF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		REGF_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Close the stream left open by the failed close attempt
+	 */
+	result = libregf_notify_stream_close(
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* defined( REGF_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 
@@ -175,9 +227,59 @@ int regf_test_notify_stream_close(
 	 "error",
 	 error );
 
+#if defined( REGF_TEST_FUNCTION_HOOKS )
 	/* Test error cases
 	 */
-/* TODO test libcnotify_stream_close failure */
+	result = libregf_notify_stream_open(
+	          "notify_stream.log",
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	regf_test_fclose_attempts_before_fail = 0;
+
+	result = libregf_notify_stream_close(
+	          &error );
+
+	if( regf_test_fclose_attempts_before_fail != -1 )
+	{
+		regf_test_fclose_attempts_before_fail = -1;
+	}
+	else
+	{
+		REGF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		REGF_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Close the stream left open by the failed close attempt
+	 */
+	result = libregf_notify_stream_close(
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* defined( REGF_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 
@@ -226,4 +328,3 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 }
-

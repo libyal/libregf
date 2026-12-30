@@ -248,7 +248,8 @@ int libregf_hive_bin_read_cells_data(
 		 LIBCNOTIFY_PRINT_DATA_FLAG_GROUP_DATA );
 	}
 #endif
-/* TODO empty cells array */
+	/* TODO empty cells array
+	 */
 	file_offset = hive_bin->offset + sizeof( regf_hive_bin_header_t );
 
 	while( data_offset < data_size )
@@ -403,7 +404,8 @@ int libregf_hive_bin_read_cells_data(
 
 		cell_index++;
 	}
-/* TODO check cell offset == bin size */
+/* TODO check cell offset == bin size
+ */
 
 	return( 1 );
 
@@ -414,7 +416,8 @@ on_error:
 		 &hive_bin_cell,
 		 NULL );
 	}
-/* TODO empty cells array */
+	/* TODO empty cells array
+	 */
 	return( -1 );
 }
 

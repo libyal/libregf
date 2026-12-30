@@ -91,7 +91,12 @@ int libregf_security_key_initialize(
 		 "%s: unable to clear security key.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *security_key );
+
+		*security_key = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

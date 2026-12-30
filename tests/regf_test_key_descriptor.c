@@ -306,6 +306,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBREGF_DLL_IMPORT ) */
+#endif
 }
 

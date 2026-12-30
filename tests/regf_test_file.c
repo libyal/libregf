@@ -30,6 +30,7 @@
 #include <stdlib.h>
 #endif
 
+#include "regf_test_data.h"
 #include "regf_test_functions.h"
 #include "regf_test_getopt.h"
 #include "regf_test_libbfio.h"
@@ -2072,6 +2073,641 @@ on_error:
 	return( 0 );
 }
 
+/* Tests opening a synthetic transaction log file (dirty vector path)
+ * Returns 1 if successful or 0 if not
+ */
+int regf_test_file_open_transaction_log(
+     void )
+{
+	libbfio_handle_t *file_io_handle = NULL;
+	libcerror_error_t *error         = NULL;
+	libregf_file_t *file             = NULL;
+	uint8_t *log_data                = NULL;
+	size_t log_data_size             = 0;
+	uint32_t file_type               = 0;
+	int result                       = 0;
+
+	log_data = regf_test_data_generate_transaction_log(
+	            &log_data_size );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "log_data",
+	 log_data );
+
+	result = regf_test_open_file_io_handle(
+	          &file_io_handle,
+	          log_data,
+	          log_data_size,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libregf_file_initialize(
+	          &file,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libregf_file_open_file_io_handle(
+	          file,
+	          file_io_handle,
+	          LIBREGF_OPEN_READ,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libregf_file_get_type(
+	          file,
+	          &file_type,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_EQUAL_UINT32(
+	 "file_type",
+	 file_type,
+	 (uint32_t) LIBREGF_FILE_TYPE_TRANSACTION_LOG1 );
+
+	result = libregf_file_close(
+	          file,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libregf_file_free(
+	          &file,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = regf_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	memory_free(
+	 log_data );
+
+	log_data = NULL;
+
+	/* Test error cases: bad header, bad dirty vector, bad hive bin, closed file getters
+	 */
+	log_data = regf_test_data_generate_transaction_log(
+	            &log_data_size );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "log_data",
+	 log_data );
+
+	log_data[ 512 ] = 'X';
+
+	result = regf_test_open_file_io_handle(
+	          &file_io_handle,
+	          log_data,
+	          log_data_size,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libregf_file_initialize(
+	          &file,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libregf_file_open_file_io_handle(
+	          file,
+	          file_io_handle,
+	          LIBREGF_OPEN_READ,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test invalid access flags on open_file_io_handle
+	 */
+	result = libregf_file_open_file_io_handle(
+	          file,
+	          file_io_handle,
+	          LIBREGF_OPEN_WRITE,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_file_open_file_io_handle(
+	          file,
+	          file_io_handle,
+	          0,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test getters on unopened file (missing file_header / hive_bins_list)
+	 */
+	result = libregf_file_get_format_version(
+	          file,
+	          &file_type,
+	          &file_type,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_file_get_type(
+	          file,
+	          &file_type,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_file_free(
+	          &file,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = regf_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	memory_free(
+	 log_data );
+
+	log_data = NULL;
+
+	/* Test opening a file with invalid header signature
+	 */
+	log_data = regf_test_data_generate_hive(
+	            &log_data_size );
+
+	REGF_TEST_ASSERT_IS_NOT_NULL(
+	 "log_data",
+	 log_data );
+
+	log_data[ 0 ] = 'X';
+
+	result = regf_test_open_file_io_handle(
+	          &file_io_handle,
+	          log_data,
+	          log_data_size,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libregf_file_initialize(
+	          &file,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libregf_file_open_file_io_handle(
+	          file,
+	          file_io_handle,
+	          LIBREGF_OPEN_READ,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Fix header, corrupt hive bin signature -> opens as corrupted
+	 */
+	log_data[ 0 ]    = 'r';
+	log_data[ 4096 ] = 'X';
+
+	result = libregf_file_open_file_io_handle(
+	          file,
+	          file_io_handle,
+	          LIBREGF_OPEN_READ,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libregf_file_is_corrupted(
+	          file,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libregf_file_close(
+	          file,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libregf_file_free(
+	          &file,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = regf_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	memory_free(
+	 log_data );
+
+	log_data = NULL;
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( file != NULL )
+	{
+		libregf_file_free(
+		 &file,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
+	if( log_data != NULL )
+	{
+		memory_free(
+		 log_data );
+	}
+	return( 0 );
+}
+
+#if defined( __GNUC__ ) && !defined( LIBREGF_DLL_IMPORT )
+
+/* Tests internal error cases of libregf_file functions
+ * Returns 1 if successful or 0 if not
+ */
+int regf_test_file_internal_errors(
+     void )
+{
+	uint8_t utf8_path[ 9 ]    = "Software";
+	uint16_t utf16_path[ 9 ]  = { 'S', 'o', 'f', 't', 'w', 'a', 'r', 'e', 0 };
+
+	libcerror_error_t *error               = NULL;
+	libregf_file_t *file                   = NULL;
+	libregf_internal_file_t *internal_file = NULL;
+	libregf_io_handle_t *saved_io_handle   = NULL;
+	libregf_key_t *key                     = NULL;
+	int ascii_codepage                     = 0;
+	int result                             = 0;
+
+	result = libregf_file_initialize(
+	          &file,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	internal_file = (libregf_internal_file_t *) file;
+
+	/* Test internal_file_open_read error cases
+	 */
+	result = libregf_internal_file_open_read(
+	          NULL,
+	          NULL,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_internal_file_open_read(
+	          internal_file,
+	          NULL,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test internal_file_read_hive_bins error cases
+	 */
+	result = libregf_internal_file_read_hive_bins(
+	          NULL,
+	          NULL,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_internal_file_read_hive_bins(
+	          internal_file,
+	          NULL,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test internal_file_read_dirty_vector error cases
+	 */
+	result = libregf_internal_file_read_dirty_vector(
+	          NULL,
+	          NULL,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_internal_file_read_dirty_vector(
+	          internal_file,
+	          NULL,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test unopened file getters (missing file_header / hive_bins_list)
+	 */
+	result = libregf_file_get_root_key(
+	          file,
+	          &key,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_file_get_key_by_utf8_path(
+	          file,
+	          utf8_path,
+	          8,
+	          &key,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_file_get_key_by_utf16_path(
+	          file,
+	          utf16_path,
+	          8,
+	          &key,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test missing io_handle
+	 */
+	saved_io_handle          = internal_file->io_handle;
+	internal_file->io_handle = NULL;
+
+	result = libregf_internal_file_open_read(
+	          internal_file,
+	          NULL,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_internal_file_read_hive_bins(
+	          internal_file,
+	          NULL,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_file_is_corrupted(
+	          file,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_file_get_ascii_codepage(
+	          file,
+	          &ascii_codepage,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_file_set_ascii_codepage(
+	          file,
+	          LIBREGF_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libregf_file_signal_abort(
+	          NULL,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	internal_file->io_handle = saved_io_handle;
+
+	result = libregf_file_free(
+	          &file,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( ( internal_file != NULL )
+	 && ( saved_io_handle != NULL ) )
+	{
+		internal_file->io_handle = saved_io_handle;
+	}
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( file != NULL )
+	{
+		libregf_file_free(
+		 &file,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#endif /* defined( __GNUC__ ) && !defined( LIBREGF_DLL_IMPORT ) */
+
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -2087,9 +2723,12 @@ int main(
 	libbfio_handle_t *file_io_handle = NULL;
 	libcerror_error_t *error         = NULL;
 	libregf_file_t *file             = NULL;
+	uint8_t *synthetic_data          = NULL;
 	system_character_t *source       = NULL;
 	system_integer_t option          = 0;
 	size_t string_length             = 0;
+	size_t synthetic_data_size       = 0;
+	int created_synthetic            = 0;
 	int result                       = 0;
 
 	while( ( option = regf_test_getopt(
@@ -2112,6 +2751,29 @@ int main(
 	if( optind < argc )
 	{
 		source = argv[ optind ];
+	}
+	if( source == NULL )
+	{
+		synthetic_data = regf_test_data_generate_hive(
+		                  &synthetic_data_size );
+
+		REGF_TEST_ASSERT_IS_NOT_NULL(
+		 "synthetic_data",
+		 synthetic_data );
+
+		if( regf_test_data_write_file(
+		     "regf_test_file_synthetic.dat",
+		     synthetic_data,
+		     synthetic_data_size ) != 1 )
+		{
+			goto on_error;
+		}
+		memory_free(
+		 synthetic_data );
+
+		synthetic_data    = NULL;
+		source            = _SYSTEM_STRING( "regf_test_file_synthetic.dat" );
+		created_synthetic = 1;
 	}
 #if defined( HAVE_DEBUG_OUTPUT ) && defined( REGF_TEST_FILE_VERBOSE )
 	libregf_notify_set_verbose(
@@ -2244,7 +2906,8 @@ int main(
 
 #if defined( __GNUC__ ) && !defined( LIBREGF_DLL_IMPORT )
 
-		/* TODO: add tests for libregf_file_open_read */
+		/* TODO: add tests for libregf_file_open_read
+		 */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBREGF_DLL_IMPORT ) */
 
@@ -2326,9 +2989,36 @@ int main(
 	}
 #endif /* !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 ) */
 
+	REGF_TEST_RUN(
+	 "libregf_file_open_transaction_log",
+	 regf_test_file_open_transaction_log );
+
+#if defined( __GNUC__ ) && !defined( LIBREGF_DLL_IMPORT )
+
+	REGF_TEST_RUN(
+	 "libregf_file_internal_errors",
+	 regf_test_file_internal_errors );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBREGF_DLL_IMPORT ) */
+
+	if( created_synthetic != 0 )
+	{
+		remove(
+		 "regf_test_file_synthetic.dat" );
+	}
 	return( EXIT_SUCCESS );
 
 on_error:
+	if( synthetic_data != NULL )
+	{
+		memory_free(
+		 synthetic_data );
+	}
+	if( created_synthetic != 0 )
+	{
+		remove(
+		 "regf_test_file_synthetic.dat" );
+	}
 	if( error != NULL )
 	{
 		libcerror_error_free(

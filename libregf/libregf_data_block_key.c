@@ -91,7 +91,12 @@ int libregf_data_block_key_initialize(
 		 "%s: unable to clear data block key.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *data_block_key );
+
+		*data_block_key = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

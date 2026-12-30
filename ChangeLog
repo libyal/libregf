@@ -508,7 +508,7 @@ Error tollerance:
 20100706
 * updated configure.ac, common, libsystem, libuna, libbfio, libfdata,
   libfdatetime, libfwnt
-* updated array type 
+* updated array type
 * removed list type
 
 20100628

@@ -52,9 +52,11 @@ int main(
 
 #if defined( __GNUC__ ) && !defined( LIBREGF_DLL_IMPORT )
 
-	/* TODO: add tests for libregf_data_type_get_identifier */
+	/* TODO: add tests for libregf_data_type_get_identifier
+	 */
 
-	/* TODO: add tests for libregf_data_type_get_description */
+	/* TODO: add tests for libregf_data_type_get_description
+	 */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBREGF_DLL_IMPORT ) */
 

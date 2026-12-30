@@ -1232,7 +1232,7 @@ int regf_test_value_item_read_value_data(
 		goto on_error;
 	}
 	if( memory_copy(
-	     &data[ sizeof( regf_test_value_item_data1 ) ],
+	     &( data[ sizeof( regf_test_value_item_data1 ) ] ),
 	     regf_test_value_item_data2,
 	     sizeof( regf_test_value_item_data2 ) ) == NULL )
 	{
@@ -3703,7 +3703,7 @@ int regf_test_value_item_get_value_utf8_string(
 	value_item->value_key->value_type = LIBREGF_VALUE_TYPE_STRING;
 	value_item->data_type             = LIBREGF_VALUE_ITEM_DATA_TYPE_BUFFER;
 	value_item->data_buffer           = (uint8_t *) memory_allocate(
-	                                          sizeof( uint8_t ) * 6 );
+	                                                 sizeof( uint8_t ) * 6 );
 
 	REGF_TEST_ASSERT_IS_NOT_NULL(
 	 "data_buffer",
@@ -4121,7 +4121,7 @@ int regf_test_value_item_get_value_utf16_string(
 	value_item->value_key->value_type = LIBREGF_VALUE_TYPE_STRING;
 	value_item->data_type             = LIBREGF_VALUE_ITEM_DATA_TYPE_BUFFER;
 	value_item->data_buffer           = (uint8_t *) memory_allocate(
-	                                          sizeof( uint8_t ) * 6 );
+	                                                 sizeof( uint8_t ) * 6 );
 
 	REGF_TEST_ASSERT_IS_NOT_NULL(
 	 "data_buffer",
@@ -4325,7 +4325,7 @@ int regf_test_value_item_get_value_binary_data_size(
 	value_item->value_key->value_type = LIBREGF_VALUE_TYPE_BINARY_DATA;
 	value_item->data_type             = LIBREGF_VALUE_ITEM_DATA_TYPE_BUFFER;
 	value_item->data_buffer           = (uint8_t *) memory_allocate(
-	                                          sizeof( uint8_t ) * 4 );
+	                                                 sizeof( uint8_t ) * 4 );
 
 	REGF_TEST_ASSERT_IS_NOT_NULL(
 	 "data_buffer",
@@ -4509,7 +4509,7 @@ int regf_test_value_item_get_value_binary_data(
 	value_item->value_key->value_type = LIBREGF_VALUE_TYPE_BINARY_DATA;
 	value_item->data_type             = LIBREGF_VALUE_ITEM_DATA_TYPE_BUFFER;
 	value_item->data_buffer           = (uint8_t *) memory_allocate(
-	                                          sizeof( uint8_t ) * 4 );
+	                                                 sizeof( uint8_t ) * 4 );
 
 	REGF_TEST_ASSERT_IS_NOT_NULL(
 	 "data_buffer",
@@ -4904,9 +4904,11 @@ int main(
 	 "libregf_value_item_read_value_data",
 	 regf_test_value_item_read_value_data );
 
-	/* TODO: add tests for libregf_value_item_read_data_block_list */
+	/* TODO: add tests for libregf_value_item_read_data_block_list
+	 */
 
-	/* TODO: add tests for libregf_value_item_read_element_data */
+	/* TODO: add tests for libregf_value_item_read_element_data
+	 */
 
 	/* Initialize test
 	 */

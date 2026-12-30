@@ -93,7 +93,12 @@ int libregf_hive_bin_header_initialize(
 		 "%s: unable to clear hive bin header.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *hive_bin_header );
+
+		*hive_bin_header = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

@@ -92,7 +92,12 @@ int mount_handle_initialize(
 		 "%s: unable to clear mount handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *mount_handle );
+
+		*mount_handle = NULL;
+
+		return( -1 );
 	}
 	if( mount_file_system_initialize(
 	     &( ( *mount_handle )->file_system ),
@@ -509,7 +514,7 @@ int mount_handle_get_file_entry_by_path(
 	{
 		path_length -= 1;
 	}
-	path_index = path_length;
+	path_index = path_length - 1;
 
 	while( path_index > 0 )
 	{
@@ -588,14 +593,14 @@ int mount_handle_get_file_entry_by_path(
 		{
 #if defined( WINAPI )
 			result = system_string_compare_no_case(
-				  &( path[ path_index + 1 ] ),
-				  _SYSTEM_STRING( "(values)" ),
-				  8 );
+			          &( path[ path_index + 1 ] ),
+			          _SYSTEM_STRING( "(values)" ),
+			          8 );
 #else
 			result = system_string_compare(
-				  &( path[ path_index + 1 ] ),
-				  _SYSTEM_STRING( "(values)" ),
-				  8 );
+			          &( path[ path_index + 1 ] ),
+			          _SYSTEM_STRING( "(values)" ),
+			          8 );
 #endif
 			if( result == 0 )
 			{
@@ -651,7 +656,23 @@ int mount_handle_get_file_entry_by_path(
 				goto on_error;
 			}
 		}
-		if( result != 0 )
+		if( result == 0 )
+		{
+			if( libregf_key_free(
+			     &regf_key,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+				 "%s: unable to free key.",
+				 function );
+
+				goto on_error;
+			}
+		}
+		else
 		{
 			if( mount_file_entry_initialize(
 			     file_entry,

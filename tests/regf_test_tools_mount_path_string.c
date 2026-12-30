@@ -31,6 +31,7 @@
 #include "regf_test_libcpath.h"
 #include "regf_test_libregf.h"
 #include "regf_test_macros.h"
+#include "regf_test_memory.h"
 #include "regf_test_unused.h"
 
 #include "../regftools/mount_path_string.h"
@@ -204,7 +205,7 @@ int regf_test_tools_mount_path_string_copy_from_key_path(
 	system_character_t expected_path4[ 8 ]  = { 't', 'e', ESCAPE_CHARACTER, 'x', '2', 'f', 't', 0 };
 #endif
 	system_character_t expected_path5[ 6 ]  = { 't', 'e', ESCAPE_CHARACTER, ESCAPE_CHARACTER, 't', 0 };
-#endif
+#endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
 
 	system_character_t key_path1[ 5 ]       = { 't', 'e', 's', 't', 0 };
 	system_character_t key_path2[ 5 ]       = { 't', 'e', 0x03, 't', 0 };
@@ -894,6 +895,354 @@ on_error:
 	return( 0 );
 }
 
+/* Tests extra edge cases and error paths of mount_path_string functions
+ * Returns 1 if successful or 0 if not
+ */
+int regf_test_tools_mount_path_string_extra(
+     void )
+{
+	system_character_t hex_lower[ 5 ]          = { '2', '0', 'a', 'f', 0 };
+	system_character_t key_path_ctrl[ 5 ]      = { '\\', 'a', 0x7f, 'b', 0 };
+	system_character_t path_esc_sep[ 7 ]       = { LIBCPATH_SEPARATOR, 'a', ESCAPE_CHARACTER, 'x', '2', 'f', 0 };
+	system_character_t path_esc_7f[ 7 ]        = { LIBCPATH_SEPARATOR, 'a', ESCAPE_CHARACTER, 'x', '7', 'f', 0 };
+	system_character_t path_esc_bad_x[ 7 ]     = { LIBCPATH_SEPARATOR, 'a', ESCAPE_CHARACTER, 'x', '4', '1', 0 };
+	system_character_t path_esc_short_x[ 5 ]   = { LIBCPATH_SEPARATOR, 'a', ESCAPE_CHARACTER, 'x', 0 };
+	system_character_t path_esc_bad_hex[ 7 ]   = { LIBCPATH_SEPARATOR, 'a', ESCAPE_CHARACTER, 'x', 'z', 'z', 0 };
+	system_character_t path_esc_u_sur[ 13 ]    = { LIBCPATH_SEPARATOR, 'a', ESCAPE_CHARACTER, 'U', '0', '0', '0', '0', 'd', '8', '0', '0', 0 };
+	system_character_t path_esc_u_nonc[ 13 ]   = { LIBCPATH_SEPARATOR, 'a', ESCAPE_CHARACTER, 'U', '0', '0', '0', '0', 'f', 'd', 'd', '0', 0 };
+	system_character_t path_esc_u_bad[ 13 ]    = { LIBCPATH_SEPARATOR, 'a', ESCAPE_CHARACTER, 'U', '0', '0', '0', '0', '0', '0', '4', '1', 0 };
+	system_character_t path_esc_u_short[ 6 ]   = { LIBCPATH_SEPARATOR, 'a', ESCAPE_CHARACTER, 'U', '0', 0 };
+	system_character_t path_esc_u_hex[ 13 ]    = { LIBCPATH_SEPARATOR, 'a', ESCAPE_CHARACTER, 'U', 'z', 'z', 'z', 'z', 'z', 'z', 'z', 'z', 0 };
+	system_character_t path_esc_unknown[ 5 ]   = { LIBCPATH_SEPARATOR, 'a', ESCAPE_CHARACTER, 'q', 0 };
+	system_character_t path_esc_trail[ 4 ]     = { LIBCPATH_SEPARATOR, 'a', ESCAPE_CHARACTER, 0 };
+
+	libcerror_error_t *error     = NULL;
+	system_character_t *key_path = NULL;
+	system_character_t *path     = NULL;
+	size_t key_path_size         = 0;
+	size_t path_size             = 0;
+	uint32_t value_32bit         = 0;
+	int result                   = 0;
+
+	/* Lowercase hex digits 'a'-'f'
+	 */
+	result = mount_path_string_copy_hexadecimal_to_integer_32_bit(
+	          hex_lower,
+	          4,
+	          &value_32bit,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_EQUAL_UINT32(
+	 "value_32bit",
+	 value_32bit,
+	 (uint32_t) 0x20af );
+
+	/* Control character escaping in copy_from_key_path
+	 */
+	result = mount_path_string_copy_from_key_path(
+	          &path,
+	          &path_size,
+	          key_path_ctrl,
+	          4,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	memory_free(
+	 path );
+
+	path = NULL;
+
+	/* Valid escape sequences in copy_to_key_path
+	 */
+	result = mount_path_string_copy_to_key_path(
+	          path_esc_sep,
+	          6,
+	          &key_path,
+	          &key_path_size,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	memory_free(
+	 key_path );
+
+	key_path = NULL;
+
+	result = mount_path_string_copy_to_key_path(
+	          path_esc_7f,
+	          6,
+	          &key_path,
+	          &key_path_size,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	memory_free(
+	 key_path );
+
+	key_path = NULL;
+
+	result = mount_path_string_copy_to_key_path(
+	          path_esc_u_sur,
+	          12,
+	          &key_path,
+	          &key_path_size,
+	          &error );
+
+	if( result == 1 )
+	{
+		memory_free(
+		 key_path );
+
+		key_path = NULL;
+	}
+	else if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	result = mount_path_string_copy_to_key_path(
+	          path_esc_u_nonc,
+	          12,
+	          &key_path,
+	          &key_path_size,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	memory_free(
+	 key_path );
+
+	key_path = NULL;
+
+	/* Invalid escape sequences -> -1
+	 */
+	result = mount_path_string_copy_to_key_path(
+	          path_esc_bad_x,
+	          6,
+	          &key_path,
+	          &key_path_size,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = mount_path_string_copy_to_key_path(
+	          path_esc_short_x,
+	          4,
+	          &key_path,
+	          &key_path_size,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = mount_path_string_copy_to_key_path(
+	          path_esc_bad_hex,
+	          6,
+	          &key_path,
+	          &key_path_size,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = mount_path_string_copy_to_key_path(
+	          path_esc_u_bad,
+	          12,
+	          &key_path,
+	          &key_path_size,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = mount_path_string_copy_to_key_path(
+	          path_esc_u_short,
+	          5,
+	          &key_path,
+	          &key_path_size,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = mount_path_string_copy_to_key_path(
+	          path_esc_u_hex,
+	          12,
+	          &key_path,
+	          &key_path_size,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = mount_path_string_copy_to_key_path(
+	          path_esc_unknown,
+	          4,
+	          &key_path,
+	          &key_path_size,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = mount_path_string_copy_to_key_path(
+	          path_esc_trail,
+	          3,
+	          &key_path,
+	          &key_path_size,
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_REGF_TEST_MEMORY )
+	/* Test malloc failures
+	 */
+	regf_test_malloc_attempts_before_fail = 0;
+
+	result = mount_path_string_copy_from_key_path(
+	          &path,
+	          &path_size,
+	          key_path_ctrl,
+	          4,
+	          &error );
+
+	if( regf_test_malloc_attempts_before_fail != -1 )
+	{
+		regf_test_malloc_attempts_before_fail = -1;
+
+		if( path != NULL )
+		{
+			memory_free(
+			 path );
+
+			path = NULL;
+		}
+	}
+	else
+	{
+		REGF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		libcerror_error_free(
+		 &error );
+	}
+	regf_test_malloc_attempts_before_fail = 0;
+
+	result = mount_path_string_copy_to_key_path(
+	          path_esc_sep,
+	          6,
+	          &key_path,
+	          &key_path_size,
+	          &error );
+
+	if( regf_test_malloc_attempts_before_fail != -1 )
+	{
+		regf_test_malloc_attempts_before_fail = -1;
+
+		if( key_path != NULL )
+		{
+			memory_free(
+			 key_path );
+
+			key_path = NULL;
+		}
+	}
+	else
+	{
+		REGF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_REGF_TEST_MEMORY ) */
+
+	return( 1 );
+
+on_error:
+	if( path != NULL )
+	{
+		memory_free(
+		 path );
+	}
+	if( key_path != NULL )
+	{
+		memory_free(
+		 key_path );
+	}
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -920,6 +1269,10 @@ int main(
 	REGF_TEST_RUN(
 	 "mount_path_string_copy_to_key_path",
 	 regf_test_tools_mount_path_string_copy_to_key_path )
+
+	REGF_TEST_RUN(
+	 "mount_path_string_extra",
+	 regf_test_tools_mount_path_string_extra )
 
 	return( EXIT_SUCCESS );
 

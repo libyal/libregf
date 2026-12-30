@@ -51,16 +51,19 @@
 enum LIBREGF_ACCESS_FLAGS
 {
 	LIBREGF_ACCESS_FLAG_READ			= 0x01,
-/* Reserved: not supported yet */
+	/* Reserved: not supported yet
+	 */
 	LIBREGF_ACCESS_FLAG_WRITE			= 0x02
 };
 
 /* The libregf file access macros
  */
 #define LIBREGF_OPEN_READ				( LIBREGF_ACCESS_FLAG_READ )
-/* Reserved: not supported yet */
+/* Reserved: not supported yet
+ */
 #define LIBREGF_OPEN_WRITE				( LIBREGF_ACCESS_FLAG_WRITE )
-/* Reserved: not supported yet */
+/* Reserved: not supported yet
+ */
 #define LIBREGF_OPEN_READ_WRITE				( LIBREGF_ACCESS_FLAG_READ | LIBREGF_ACCESS_FLAG_WRITE )
 
 /* The key path segment separator
@@ -143,14 +146,14 @@ enum LIBREGF_HIVE_BIN_CELL_FLAGS
  */
 enum LIBREGF_NAMED_KEY_FLAGS
 {
-	LIBREGF_NAMED_KEY_FLAG_NAME_IS_ASCII		= 0x0020,
+	LIBREGF_NAMED_KEY_FLAG_NAME_IS_ASCII		= 0x0020
 };
 
 /* The value key flags
  */
 enum LIBREGF_VALUE_KEY_FLAGS
 {
-	LIBREGF_VALUE_KEY_FLAG_NAME_IS_ASCII		= 0x0001,
+	LIBREGF_VALUE_KEY_FLAG_NAME_IS_ASCII		= 0x0001
 };
 
 #define LIBREGF_MAXIMUM_CACHE_ENTRIES_HIVE_BINS		64 * 1024

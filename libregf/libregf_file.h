@@ -25,8 +25,8 @@
 #include <common.h>
 #include <types.h>
 
-#include "libregf_extern.h"
 #include "libregf_dirty_vector.h"
+#include "libregf_extern.h"
 #include "libregf_file_header.h"
 #include "libregf_hive_bins_list.h"
 #include "libregf_io_handle.h"

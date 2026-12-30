@@ -460,9 +460,9 @@ PyObject *pyregf_multi_string_getitem(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) utf8_string,
-			 (Py_ssize_t) utf8_string_size - 1,
-			 NULL );
+	                 (char *) utf8_string,
+	                 (Py_ssize_t) utf8_string_size - 1,
+	                 NULL );
 #endif
 	PyMem_Free(
 	 utf8_string );
@@ -606,9 +606,9 @@ PyObject *pyregf_multi_string_iternext(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) utf8_string,
-			 (Py_ssize_t) utf8_string_size - 1,
-			 NULL );
+	                 (char *) utf8_string,
+	                 (Py_ssize_t) utf8_string_size - 1,
+	                 NULL );
 #endif
 	PyMem_Free(
 	 utf8_string );

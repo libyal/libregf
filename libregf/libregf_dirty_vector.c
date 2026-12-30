@@ -90,7 +90,12 @@ int libregf_dirty_vector_initialize(
 		 "%s: unable to clear dirty vector.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *dirty_vector );
+
+		*dirty_vector = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

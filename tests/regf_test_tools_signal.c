@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #endif
 
+#include "regf_test_function_hooks.h"
 #include "regf_test_libcerror.h"
 #include "regf_test_macros.h"
 #include "regf_test_unused.h"
@@ -73,12 +74,6 @@ on_error:
 	return( 0 );
 }
 
-#if defined( _MSC_VER )
-
-	/* TODO add tests for regftools_signal_initialize_memory_debug */
-
-#endif /* defined( _MSC_VER ) */
-
 #endif /* defined( WINAPI ) */
 
 /* Tests the regftools_signal_attach function
@@ -123,6 +118,35 @@ int regf_test_tools_signal_attach(
 	libcerror_error_free(
 	 &error );
 
+#if !defined( WINAPI ) && defined( REGF_TEST_FUNCTION_HOOKS )
+	/* Test error cases with the signal function failing
+	 */
+	regf_test_signal_attempts_before_fail = 0;
+
+	result = regftools_signal_attach(
+	          regf_test_tools_signal_handler_function,
+	          &error );
+
+	if( regf_test_signal_attempts_before_fail != -1 )
+	{
+		regf_test_signal_attempts_before_fail = -1;
+	}
+	else
+	{
+		REGF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		REGF_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* !defined( WINAPI ) && defined( REGF_TEST_FUNCTION_HOOKS ) */
+
 	return( 1 );
 
 on_error:
@@ -157,6 +181,47 @@ int regf_test_tools_signal_detach(
 	 "error",
 	 error );
 
+#if !defined( WINAPI ) && defined( REGF_TEST_FUNCTION_HOOKS )
+	/* Test error cases with the signal function failing
+	 */
+	regf_test_signal_attempts_before_fail = 0;
+
+	result = regftools_signal_detach(
+	          &error );
+
+	if( regf_test_signal_attempts_before_fail != -1 )
+	{
+		regf_test_signal_attempts_before_fail = -1;
+	}
+	else
+	{
+		REGF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		REGF_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Restore default signal handler
+	 */
+	result = regftools_signal_detach(
+	          &error );
+
+	REGF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	REGF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* !defined( WINAPI ) && defined( REGF_TEST_FUNCTION_HOOKS ) */
+
 	return( 1 );
 
 on_error:
@@ -189,12 +254,6 @@ int main(
 	 "regftools_signal_handler",
 	 regf_test_tools_signal_handler )
 
-#if defined( _MSC_VER )
-
-	/* TODO add tests for regftools_signal_initialize_memory_debug */
-
-#endif /* defined( _MSC_VER ) */
-
 #endif /* defined( WINAPI ) */
 
 	REGF_TEST_RUN(
@@ -210,4 +269,3 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 }
-

@@ -318,8 +318,8 @@ int key_spine_fuzzer(
 	{
 		return( -1 );
 	}
-	if( level > max_level
-	 || size < ( size_t ) level + 5 )
+	if( ( level > max_level )
+	 || ( size < (size_t) level + 5 ) )
 	{
 		return( 1 );
 	}
@@ -331,7 +331,7 @@ int key_spine_fuzzer(
 	{
 		return( 1 );
 	}
-	sub_key_index = ( int ) ( data[ 4 + level ] % ( size_t ) number_of_sub_keys );
+	sub_key_index = (int) ( data[ 4 + level ] % (size_t) number_of_sub_keys );
 
 	key = NULL;
 

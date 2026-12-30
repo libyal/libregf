@@ -38,16 +38,19 @@
 enum LIBREGF_ACCESS_FLAGS
 {
 	LIBREGF_ACCESS_FLAG_READ			= 0x01,
-/* Reserved: not supported yet */
+	/* Reserved: not supported yet
+	 */
 	LIBREGF_ACCESS_FLAG_WRITE			= 0x02
 };
 
 /* The libregf file access macros
  */
 #define LIBREGF_OPEN_READ				( LIBREGF_ACCESS_FLAG_READ )
-/* Reserved: not supported yet */
+/* Reserved: not supported yet
+ */
 #define LIBREGF_OPEN_WRITE				( LIBREGF_ACCESS_FLAG_WRITE )
-/* Reserved: not supported yet */
+/* Reserved: not supported yet
+ */
 #define LIBREGF_OPEN_READ_WRITE				( LIBREGF_ACCESS_FLAG_READ | LIBREGF_ACCESS_FLAG_WRITE )
 
 /* The key path segment separator

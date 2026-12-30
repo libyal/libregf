@@ -90,7 +90,12 @@ int libregf_io_handle_initialize(
 		 "%s: unable to clear IO handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *io_handle );
+
+		*io_handle = NULL;
+
+		return( -1 );
 	}
 	( *io_handle )->ascii_codepage = LIBREGF_CODEPAGE_WINDOWS_1252;
 

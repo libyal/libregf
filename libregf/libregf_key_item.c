@@ -102,7 +102,12 @@ int libregf_key_item_initialize(
 		 "%s: unable to clear key item.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *key_item );
+
+		*key_item = NULL;
+
+		return( -1 );
 	}
 	if( libcdata_array_initialize(
 	     &( ( *key_item )->sub_key_descriptors ),
@@ -371,7 +376,8 @@ int libregf_key_item_read(
 			key_item->item_flags |= LIBREGF_ITEM_FLAG_IS_CORRUPTED;
 		}
 	}
-/* TODO clone function */
+	/* TODO clone function
+	 */
 	if( libfdata_list_initialize(
 	     &( key_item->values_list ),
 	     (intptr_t *) hive_bins_list,
@@ -1423,12 +1429,12 @@ int libregf_key_item_read_sub_keys_list(
 			else
 			{
 				result = libregf_key_item_read_sub_keys_list(
-					  sub_key_descriptors,
-					  file_io_handle,
-					  hive_bins_list,
+				          sub_key_descriptors,
+				          file_io_handle,
+				          hive_bins_list,
 				          (off64_t) sub_key_descriptor->key_offset,
 				          recursion_depth + 1,
-					  error );
+				          error );
 
 				if( result == -1 )
 				{
@@ -1976,7 +1982,7 @@ int libregf_key_item_get_utf8_class_name(
 		 "%s: unable to retrieve UTF-8 string.",
 		 function );
 
-		return( 1 );
+		return( -1 );
 	}
 	return( 1 );
 }
@@ -2079,7 +2085,7 @@ int libregf_key_item_get_utf16_class_name(
 		 "%s: unable to retrieve UTF-16 string.",
 		 function );
 
-		return( 1 );
+		return( -1 );
 	}
 	return( 1 );
 }
@@ -2341,7 +2347,7 @@ int libregf_key_item_get_sub_key_descriptor_by_index(
 	}
 	if( libcdata_array_get_entry_by_index(
 	     key_item->sub_key_descriptors,
-             sub_key_descriptor_index,
+	     sub_key_descriptor_index,
 	     (intptr_t **) sub_key_descriptor,
 	     error ) != 1 )
 	{

@@ -26,10 +26,10 @@
 #include <stdlib.h>
 #endif
 
-#include "pyregf_value_types.h"
 #include "pyregf_libregf.h"
 #include "pyregf_python.h"
 #include "pyregf_unused.h"
+#include "pyregf_value_types.h"
 
 PyTypeObject pyregf_value_types_type_object = {
 	PyVarObject_HEAD_INIT( NULL, 0 )

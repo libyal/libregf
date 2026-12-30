@@ -630,10 +630,10 @@ PyObject *pyregf_key_get_name(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libregf_key_get_utf8_name(
-		  pyregf_key->key,
-		  utf8_string,
-		  utf8_string_size,
-		  &error );
+	          pyregf_key->key,
+	          utf8_string,
+	          utf8_string_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -660,9 +660,9 @@ PyObject *pyregf_key_get_name(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) utf8_string,
-			 (Py_ssize_t) utf8_string_size - 1,
-			 NULL );
+	                 (char *) utf8_string,
+	                 (Py_ssize_t) utf8_string_size - 1,
+	                 NULL );
 #endif
 	PyMem_Free(
 	 utf8_string );
@@ -748,10 +748,10 @@ PyObject *pyregf_key_get_class_name(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libregf_key_get_utf8_class_name(
-		  pyregf_key->key,
-		  utf8_string,
-		  utf8_string_size,
-		  &error );
+	          pyregf_key->key,
+	          utf8_string,
+	          utf8_string_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -778,9 +778,9 @@ PyObject *pyregf_key_get_class_name(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) utf8_string,
-			 (Py_ssize_t) utf8_string_size - 1,
-			 NULL );
+	                 (char *) utf8_string,
+	                 (Py_ssize_t) utf8_string_size - 1,
+	                 NULL );
 #endif
 	PyMem_Free(
 	 utf8_string );
@@ -1159,11 +1159,11 @@ PyObject *pyregf_key_get_sub_key_by_name(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libregf_key_get_sub_key_by_utf8_name(
-	           pyregf_key->key,
-	           (uint8_t *) sub_key_name,
-	           sub_key_name_length,
-	           &sub_key,
-	           &error );
+	          pyregf_key->key,
+	          (uint8_t *) sub_key_name,
+	          sub_key_name_length,
+	          &sub_key,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -1255,11 +1255,11 @@ PyObject *pyregf_key_get_sub_key_by_path(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libregf_key_get_sub_key_by_utf8_path(
-	           pyregf_key->key,
-	           (uint8_t *) sub_key_path,
-	           sub_key_path_length,
-	           &sub_key,
-	           &error );
+	          pyregf_key->key,
+	          (uint8_t *) sub_key_path,
+	          sub_key_path_length,
+	          &sub_key,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -1376,7 +1376,7 @@ PyObject *pyregf_key_get_value_by_index(
 	libcerror_error_t *error = NULL;
 	libregf_value_t *value   = NULL;
 	PyObject *value_object   = NULL;
-	static char *function    = "pyregf_key_get_value";
+	static char *function    = "pyregf_key_get_value_by_index";
 	int result               = 0;
 
 	if( pyregf_key == NULL )
@@ -1573,11 +1573,11 @@ PyObject *pyregf_key_get_value_by_name(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libregf_key_get_value_by_utf8_name(
-	           pyregf_key->key,
-	           (uint8_t *) value_name,
-	           value_name_length,
-	           &value,
-	           &error );
+	          pyregf_key->key,
+	          (uint8_t *) value_name,
+	          value_name_length,
+	          &value,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 

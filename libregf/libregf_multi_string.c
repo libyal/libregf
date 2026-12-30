@@ -89,7 +89,12 @@ int libregf_multi_string_initialize(
 		 "%s: unable to clear multi string.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 internal_multi_string );
+
+		internal_multi_string = NULL;
+
+		return( -1 );
 	}
 #if defined( HAVE_LIBREGF_MULTI_THREAD_SUPPORT )
 	if( libcthreads_read_write_lock_initialize(
@@ -192,7 +197,7 @@ int libregf_internal_multi_string_read_data(
      libcerror_error_t **error )
 {
 	uint8_t *string_start   = NULL;
-	static char *function   = "libregf_multi_string_get_number_of_strings";
+	static char *function   = "libregf_internal_multi_string_read_data";
 	size_t data_offset      = 0;
 	size_t string_size      = 0;
 	int found_end_of_string = 0;

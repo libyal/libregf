@@ -331,7 +331,8 @@ int mount_file_entry_get_parent_file_entry(
 
 		return( -1 );
 	}
-/* TODO implement get_parent function */
+/* TODO implement get_parent function
+ */
 
 	return( 1 );
 }
